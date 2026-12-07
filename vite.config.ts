@@ -35,6 +35,11 @@ export default defineConfig({
             options: { cacheName: 'bs-data', expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },
           {
+            urlPattern: ({ url }) => url.hostname === 'upload.wikimedia.org',
+            handler: 'CacheFirst',
+            options: { cacheName: 'bs-photos', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+          {
             urlPattern: ({ url }) => /tiles\.freemap\.sk|tile\.openstreetmap\.org/.test(url.hostname),
             handler: 'CacheFirst',
             options: { cacheName: 'bs-tiles', expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 30 } },

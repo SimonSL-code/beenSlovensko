@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fmtDate, loadPlaceDetail, type Place, type PlaceDetail as PD } from '../lib/data'
+import { Gallery } from './Gallery'
 import { useStore } from '../lib/store'
 
 export function PlaceDetail({ place, onClose, onFocus }: { place: Place; onClose: () => void; onFocus: () => void }) {
@@ -37,6 +38,8 @@ export function PlaceDetail({ place, onClose, onFocus }: { place: Place; onClose
           ukázať na mape
         </button>
       </p>
+
+      {detail && <Gallery wiki={place.wiki} qid={detail.wikidata} name={place.name} obec={place.obec} />}
 
       <div className={'visit-box' + (visit ? ' is-visited' : '')}>
         <button className={'btn ' + (visit ? 'btn-visited' : 'btn-primary')} onClick={() => toggleVisit(place.id)} aria-pressed={!!visit}>
