@@ -34,6 +34,7 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ data, pla
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
+  const renderer = useRef<L.Canvas | null>(null)
   const markers = useRef(new Map<number, L.CircleMarker>())
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
@@ -48,11 +49,21 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ data, pla
     L.control.layers(bases, undefined, { position: 'topright' }).addTo(m)
     m.on('baselayerchange', (e: L.LayersControlEvent) => localStorage.setItem(LS_BASE, e.name))
     L.control.scale({ imperial: false }).addTo(m)
+    // hranice krajov: vlastná vrstva pod kolieskami, bez zachytávania kliknutí
+    const rp = m.createPane('regions')
+    rp.style.zIndex = '350'
+    rp.style.pointerEvents = 'none'
     loadRegionsGeo()
       .then((geo) => {
-        L.geoJSON(geo, { interactive: false, style: { color: '#1f4d3a', weight: 1.2, opacity: 0.55, fill: false, dashArray: '4 4' } }).addTo(m)
+        L.geoJSON(geo, {
+          pane: 'regions',
+          interactive: false,
+          style: { color: '#1f4d3a', weight: 1.2, opacity: 0.55, fill: false, dashArray: '4 4' },
+        }).addTo(m)
       })
       .catch(() => {})
+    // jedno trvalé plátno pre všetky kolieska
+    renderer.current = L.canvas({ padding: 0.3, tolerance: 8 })
     layer.current = L.layerGroup().addTo(m)
     map.current = m
     const ro = new ResizeObserver(() => m.invalidateSize())
@@ -69,14 +80,13 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ data, pla
     if (!lg) return
     lg.clearLayers()
     markers.current.clear()
-    const renderer = L.canvas({ padding: 0.3, tolerance: 6 })
     const sorted = [...places].sort((a, b) => Number(visits.has(a.id)) - Number(visits.has(b.id)) || (a.tier === 'main' ? 1 : -1))
     for (const p of sorted) {
       const color = data.catById.get(p.cat)?.color ?? '#333'
       const visited = visits.has(p.id)
       const sel = p.id === selectedId
       const mk = L.circleMarker([p.lat, p.lon], {
-        renderer,
+        renderer: renderer.current ?? undefined,
         radius: (p.tier === 'main' ? 7 : 4.5) + (sel ? 4 : 0),
         color: visited ? '#ffffff' : color,
         weight: visited ? 2 : 2.5,
