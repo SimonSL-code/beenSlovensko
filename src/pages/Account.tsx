@@ -7,6 +7,7 @@ export function Account() {
   const { session, profile, updateProfile, signOut, toast, visits } = useStore()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
+  const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const [username, setUsername] = useState('')
@@ -27,15 +28,33 @@ export function Account() {
       if (error) setErr(error.message.includes('rate') ? 'Príliš veľa pokusov, skús o chvíľu.' : error.message)
       else setSent(true)
     }
+    const verify = async (e: React.FormEvent) => {
+      e.preventDefault()
+      setBusy(true)
+      setErr(null)
+      const { error } = await sb.auth.verifyOtp({ email: email.trim(), token: code, type: 'email' })
+      setBusy(false)
+      if (error) setErr('Kód nie je platný alebo vypršal.')
+    }
     return (
       <div className="page narrow">
         <h1>Prihlásenie</h1>
         <p>Pošleme ti e-mail s odkazom na prihlásenie, bez hesla. Návštevy sa potom synchronizujú medzi mobilom a PC a môžeš mať verejný profil.</p>
         {visits.size > 0 && <p className="note">V tomto zariadení máš {visits.size} návštev. Po prihlásení sa prenesú do účtu.</p>}
         {sent ? (
-          <div className="card success">
+          <div className="card success form">
             <strong>Skontroluj e-mail.</strong>
             <p>Na adresu {email} sme poslali odkaz na prihlásenie. Otvor ho na tomto zariadení.</p>
+            <form className="form" onSubmit={verify}>
+              <label>
+                Alebo zadaj kód z e-mailu (ak ho e-mail obsahuje)
+                <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} maxLength={10} placeholder="123456" />
+              </label>
+              <button className="btn btn-ghost" disabled={busy || code.length < 6}>
+                Overiť kód
+              </button>
+            </form>
+            {err && <p className="error">{err}</p>}
             <button className="link-btn" onClick={() => setSent(false)}>
               Poslať znova / iný e-mail
             </button>
