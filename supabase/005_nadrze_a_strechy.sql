@@ -1,0 +1,6 @@
+-- Kategória Vodné nádrže (13 nádrží: Liptovská Mara, Oravská priehrada, Čierny Váh, Zemplínska šírava, Veľká Domaša,
+-- Sĺňava, Ružín, Starina, Kráľová, Nosice, Palcmanská Maša, Ružiná, Teplý Vrch) + výzva "Pri vode".
+-- Strechy pohorí doplnené o vrcholy bez značky / s horským vodcom: Gerlachovský štít, Kremenec, Vysoké skalky,
+-- Repisko, Vihorlat, Čierna hora (Levočské vrchy), Kľak (Muránska planina); Rysy už nie sú strechou (len 7 štítov).
+-- Súradnice, popisy a Wikidata QID: sk Wikipédia API (prop=coordinates|pageprops|extracts) cez http extension.
+-- Plné znenie: migrácia 006_nadrze_a_strechy v Supabase projekte zaujimavosti.
