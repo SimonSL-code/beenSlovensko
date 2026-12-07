@@ -9,3 +9,6 @@ update public.places set tier='bonus', unesco=false where category_id='jaskyne' 
 update public.places set name='Chrám Prenesenia ostatkov sv. Mikuláša (Ruská Bystrá)' where name='Chrám Prenesenia ostatkov svätého Mikuláša';
 delete from public.challenge_places where challenge_id='unesco';
 insert into public.challenge_places (challenge_id, place_id) select 'unesco', id from public.places where unesco and tier='main';
+-- popisy odrezané v dátume ("… vyhlásenej 22.")
+update public.places set description = regexp_replace(description, '^(.*[.!?])\s[^.!?]*\s\d{1,2}\.$', '\1') where description ~ '\s\d{1,2}\.$' and description ~ '^.*[.!?]\s[^.!?]*\s\d{1,2}\.$';
+update public.places set description = regexp_replace(description, '\s\d{1,2}\.$', '…') where description ~ '\s\d{1,2}\.$';

@@ -27,6 +27,7 @@ export function Home() {
   const selected = slug && data ? data.bySlug.get(slug) ?? null : null
 
   useEffect(() => {
+    listRef.current?.scrollTo({ top: 0 })
     if (selected) mapRef.current?.focus(selected, 11)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected?.id])

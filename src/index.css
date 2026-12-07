@@ -222,6 +222,8 @@ input, select { font: inherit; }
   .home-map { flex: none; height: 42vh; min-height: 240px; }
   .home-side { width: auto; flex: 1; order: 0; border-right: 0; border-top: 1px solid var(--line); }
   .filters { position: static; }
+  .cat-chips { flex-wrap: nowrap; overflow-x: auto; margin-left: -0.9rem; margin-right: -0.9rem; padding: 0 0.9rem 0.2rem; scrollbar-width: none; }
+  .cat-chip { flex: none; }
   .progress { grid-template-columns: 1fr; }
   .ch-list { columns: 1; }
   .big { font-size: 2.1rem; }
