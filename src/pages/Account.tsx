@@ -1,0 +1,124 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useStore } from '../lib/store'
+import { sb } from '../lib/supabase'
+
+export function Account() {
+  const { session, profile, updateProfile, signOut, toast, visits } = useStore()
+  const [email, setEmail] = useState('')
+  const [sent, setSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
+  const [username, setUsername] = useState('')
+  const [displayName, setDisplayName] = useState('')
+
+  useEffect(() => {
+    setUsername(profile?.username ?? '')
+    setDisplayName(profile?.display_name ?? '')
+  }, [profile])
+
+  if (!session) {
+    const send = async (e: React.FormEvent) => {
+      e.preventDefault()
+      setBusy(true)
+      setErr(null)
+      const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${location.origin}/ucet` } })
+      setBusy(false)
+      if (error) setErr(error.message.includes('rate') ? 'Príliš veľa pokusov, skús o chvíľu.' : error.message)
+      else setSent(true)
+    }
+    return (
+      <div className="page narrow">
+        <h1>Prihlásenie</h1>
+        <p>Pošleme ti e-mail s odkazom na prihlásenie, bez hesla. Návštevy sa potom synchronizujú medzi mobilom a PC a môžeš mať verejný profil.</p>
+        {visits.size > 0 && <p className="note">V tomto zariadení máš {visits.size} návštev. Po prihlásení sa prenesú do účtu.</p>}
+        {sent ? (
+          <div className="card success">
+            <strong>Skontroluj e-mail.</strong>
+            <p>Na adresu {email} sme poslali odkaz na prihlásenie. Otvor ho na tomto zariadení.</p>
+            <button className="link-btn" onClick={() => setSent(false)}>
+              Poslať znova / iný e-mail
+            </button>
+          </div>
+        ) : (
+          <form className="card form" onSubmit={send}>
+            <label>
+              E-mail
+              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="meno@example.sk" />
+            </label>
+            <button className="btn btn-primary" disabled={busy}>
+              {busy ? 'Posielam…' : 'Poslať prihlasovací odkaz'}
+            </button>
+            {err && <p className="error">{err}</p>}
+          </form>
+        )}
+      </div>
+    )
+  }
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const msg = await updateProfile({ username: username.trim().toLowerCase(), display_name: displayName.trim() || null })
+    setErr(msg)
+    if (!msg) toast('Profil uložený')
+  }
+  const shareUrl = profile ? `${location.origin}/u/${profile.username}` : ''
+  const share = async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Môj Been Slovensko', url: shareUrl })
+      else {
+        await navigator.clipboard.writeText(shareUrl)
+        toast('Odkaz skopírovaný')
+      }
+    } catch {
+      /* zrušené */
+    }
+  }
+
+  return (
+    <div className="page narrow">
+      <h1>Účet</h1>
+      <p className="muted">Prihlásený ako {session.user.email}</p>
+      {profile && (
+        <>
+          <form className="card form" onSubmit={save}>
+            <label>
+              Používateľské meno (v odkaze na profil)
+              <input value={username} onChange={(e) => setUsername(e.target.value)} pattern="[a-z0-9_.\-]{3,30}" required />
+            </label>
+            <label>
+              Zobrazované meno
+              <input value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={60} placeholder="napr. Šimon z Ľubovne" />
+            </label>
+            <button className="btn btn-primary">Uložiť</button>
+            {err && <p className="error">{err}</p>}
+          </form>
+          <div className="card form">
+            <label className="switch big">
+              <input
+                type="checkbox"
+                checked={profile.is_public}
+                onChange={async (e) => {
+                  const m = await updateProfile({ is_public: e.target.checked })
+                  if (m) toast(m)
+                }}
+              />
+              <span>Verejný profil (zobrazí sa v rebríčku a dá sa sledovať)</span>
+            </label>
+            {profile.is_public && (
+              <div className="share">
+                <Link to={`/u/${profile.username}`}>{shareUrl}</Link>
+                <button className="btn btn-ghost" onClick={share}>
+                  Zdieľať
+                </button>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+      <button className="btn btn-ghost" onClick={signOut}>
+        Odhlásiť sa
+      </button>
+    </div>
+  )
+}
