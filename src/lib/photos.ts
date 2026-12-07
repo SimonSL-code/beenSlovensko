@@ -11,13 +11,13 @@ function strip(html: string | undefined) {
   return (d.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80)
 }
 
-type II = { url: string; thumburl: string; descriptionurl: string; extmetadata?: Record<string, { value: string }> }
+type II = { url: string; thumburl: string; width?: number; descriptionurl: string; extmetadata?: Record<string, { value: string }> }
 
 function toPhoto(title: string, ii: II): Photo {
   const m = ii.extmetadata ?? {}
   return {
-    thumb: ii.thumburl.includes('/1600px-') ? ii.thumburl.replace('/1600px-', '/640px-') : ii.thumburl,
-    full: ii.thumburl || ii.url,
+    thumb: ii.thumburl || ii.url,
+    full: (ii.width ?? 0) > 1920 && /\/\d+px-/.test(ii.thumburl) ? ii.thumburl.replace(/\/\d+px-/, '/1920px-') : ii.url,
     page: ii.descriptionurl,
     title: strip(m.ObjectName?.value) || title.replace(/^(File|Súbor):/, '').replace(/\.[a-z]+$/i, '').replace(/_/g, ' '),
     author: strip(m.Artist?.value) || 'neznámy autor',
@@ -32,7 +32,7 @@ async function fromArticle(wikiUrl: string): Promise<Photo[]> {
     'https://sk.wikipedia.org/w/api.php?' +
     new URLSearchParams({
       action: 'query', format: 'json', origin: '*', redirects: '1', titles: title,
-      generator: 'images', gimlimit: '30', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1600',
+      generator: 'images', gimlimit: '30', prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '500',
       iiextmetadatafilter: 'Artist|LicenseShortName|ObjectName',
     })
   const r = await fetch(u).then((x) => x.json())
@@ -50,7 +50,7 @@ async function claim(qid: string, prop: string): Promise<string[]> {
 async function commonsQuery(params: Record<string, string>): Promise<Photo[]> {
   const u =
     'https://commons.wikimedia.org/w/api.php?' +
-    new URLSearchParams({ action: 'query', format: 'json', origin: '*', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '1600', iiextmetadatafilter: 'Artist|LicenseShortName|ObjectName', ...params })
+    new URLSearchParams({ action: 'query', format: 'json', origin: '*', prop: 'imageinfo', iiprop: 'url|size|extmetadata', iiurlwidth: '500', iiextmetadatafilter: 'Artist|LicenseShortName|ObjectName', ...params })
   const r = await fetch(u).then((x) => x.json())
   const pages = Object.values(r?.query?.pages ?? {}) as { title: string; index?: number; imageinfo?: II[] }[]
   return pages
