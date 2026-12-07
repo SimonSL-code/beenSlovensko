@@ -52,7 +52,6 @@ export function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, f, visits, version])
 
-  // na mape ukáž aj vybrané miesto, ak ho filter skrýva
   const mapPlaces = useMemo(() => (selected && !filtered.includes(selected) ? [...filtered, selected] : filtered), [filtered, selected])
 
   const sortedList = useMemo(
