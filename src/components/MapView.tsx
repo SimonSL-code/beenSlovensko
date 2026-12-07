@@ -64,14 +64,12 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ data, pla
     }
   }, [])
 
-  // markery
   useEffect(() => {
     const lg = layer.current
     if (!lg) return
     lg.clearLayers()
     markers.current.clear()
     const renderer = L.canvas({ padding: 0.3, tolerance: 6 })
-    // nenavštívené dole, navštívené hore
     const sorted = [...places].sort((a, b) => Number(visits.has(a.id)) - Number(visits.has(b.id)) || (a.tier === 'main' ? 1 : -1))
     for (const p of sorted) {
       const color = data.catById.get(p.cat)?.color ?? '#333'

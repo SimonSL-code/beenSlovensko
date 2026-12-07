@@ -64,7 +64,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => sub.subscription.unsubscribe()
   }, [])
 
-  // po prihlásení: načítaj profil + návštevy, prenes návštevy z režimu hosťa
   useEffect(() => {
     if (!userId) {
       setProfile(null)
