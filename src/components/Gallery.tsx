@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { loadPhotos, type Photo } from '../lib/photos'
+import './gallery.css'
 
 export function Gallery({ wiki, qid, name, obec }: { wiki: string | null; qid: string | null; name: string; obec: string | null }) {
   const [photos, setPhotos] = useState<Photo[] | null>(null)
