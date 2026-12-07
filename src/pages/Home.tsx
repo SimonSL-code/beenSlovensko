@@ -4,6 +4,7 @@ import { MapView, type MapHandle } from '../components/MapView'
 import { PlaceDetail } from '../components/PlaceDetail'
 import { norm, pct } from '../lib/data'
 import { useStore } from '../lib/store'
+import './home.css'
 
 type Filters = { cats: string[]; region: number | 0; bonus: boolean; show: 'all' | 'todo' | 'done'; q: string }
 const LS_F = 'bs-filters-v1'
@@ -73,6 +74,19 @@ export function Home() {
     <div className="home">
       <div className="home-map">
         <MapView ref={mapRef} data={data} places={mapPlaces} visits={visits} version={version} selectedId={selected?.id ?? null} onSelect={select} />
+        <div className="map-seg" role="radiogroup" aria-label="Zobraziť na mape">
+          {(
+            [
+              ['all', 'Všetky'],
+              ['done', 'Bol som'],
+              ['todo', 'Nebol som'],
+            ] as const
+          ).map(([v, label]) => (
+            <button key={v} role="radio" aria-checked={f.show === v} className={f.show === v ? 'on' : ''} onClick={() => setF({ ...f, show: v })}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <aside className="home-side" ref={listRef}>
         {selected ? (
