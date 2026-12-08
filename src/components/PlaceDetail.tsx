@@ -165,6 +165,7 @@ export function PlaceDetail({ place, onClose, onFocus }: { place: Place; onClose
   )
 }
 
+const MONTHS: Record<string, string> = { Jan: 'jan', Feb: 'feb', Mar: 'mar', Apr: 'apr', May: 'máj', Jun: 'jún', Jul: 'júl', Aug: 'aug', Sep: 'sep', Oct: 'okt', Nov: 'nov', Dec: 'dec' }
 const DAYS: Record<string, string> = { Mo: 'po', Tu: 'ut', We: 'st', Th: 'št', Fr: 'pi', Sa: 'so', Su: 'ne', PH: 'sviatky' }
 /** Ľahký preklad OSM opening_hours do slovenčiny (bez plného parsera). */
 function fmtHours(s: string) {
@@ -172,6 +173,6 @@ function fmtHours(s: string) {
   return s
     .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (d) => DAYS[d])
     .replace(/\boff\b/g, 'zatvorené')
-    .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => String(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m) + 1) + '.')
+    .replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => MONTHS[m])
     .replace(/;\s*/g, ' · ')
 }
