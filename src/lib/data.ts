@@ -27,7 +27,15 @@ export type AppData = {
   catById: Map<string, Category>
   regionById: Map<number, Region>
 }
-export type PlaceDetail = Place & { description: string | null; wikidata: string | null; osm_ref: string | null }
+export type PlaceDetail = Place & {
+  description: string | null
+  wikidata: string | null
+  osm_ref: string | null
+  opening_hours?: string | null
+  fee?: string | null
+  website?: string | null
+  phone?: string | null
+}
 
 type RawPlace = [number, string, string, string, 'main' | 'bonus', number, string | null, number, number, boolean, string | null, string | null]
 type Raw = { categories: Category[]; regions: Region[]; places: RawPlace[]; challenges: (Omit<Challenge, 'places'> & { places: number[] | null })[] }
@@ -77,7 +85,16 @@ export async function loadPlaceDetail(id: number, base: Place): Promise<PlaceDet
   if (hit) return hit
   const { data, error } = await sb.rpc('place_detail', { p_id: id })
   if (error) throw error
-  const d = { ...base, description: data?.description ?? null, wikidata: data?.wikidata ?? null, osm_ref: data?.osm_ref ?? null }
+  const d: PlaceDetail = {
+    ...base,
+    description: data?.description ?? null,
+    wikidata: data?.wikidata ?? null,
+    osm_ref: data?.osm_ref ?? null,
+    opening_hours: data?.opening_hours ?? null,
+    fee: data?.fee ?? null,
+    website: data?.website ?? null,
+    phone: data?.phone ?? null,
+  }
   detailCache.set(id, d)
   return d
 }

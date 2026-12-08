@@ -4,12 +4,14 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
 import { Shell } from './components/Shell'
 import './index.css'
+import './components/features.css'
 import { StoreProvider } from './lib/store'
 import { Account } from './pages/Account'
 import { Home } from './pages/Home'
 import { Leaderboard } from './pages/Leaderboard'
 import { Profile } from './pages/Profile'
 import { Stats } from './pages/Stats'
+import { Suggest } from './pages/Suggest'
 
 registerSW({ immediate: true })
 
@@ -25,6 +27,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/rebricek" element={<Leaderboard />} />
             <Route path="/ucet" element={<Account />} />
             <Route path="/u/:username" element={<Profile />} />
+            <Route path="/navrh" element={<Suggest />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Shell>

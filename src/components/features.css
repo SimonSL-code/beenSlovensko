@@ -1,0 +1,63 @@
+/* ---------- check-in, wishlist, denník, fakty ---------- */
+.visit-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
+.btn.wish.on { color: #c2255c; border-color: #f2a7bf; background: #fff0f4; }
+.chip-verified { background: #2a6fdb; color: #fff; }
+
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.8rem; margin: 0.9rem 0 0; font-size: 0.9rem; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.facts dd.tiny { grid-column: 1 / -1; }
+
+.journal { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.5rem; }
+.journal h3 { margin: 0; font-size: 1rem; }
+.journal textarea { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: #fff; resize: vertical; }
+.journal .btn { align-self: flex-start; }
+.my-photos { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.my-photo { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); padding: 0; background: #efe9dc; }
+.my-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.my-photo.add { font-size: 1.1rem; color: var(--green); border-style: dashed; }
+.lightbox .lb-bar { display: flex; gap: 0.5rem; justify-content: center; }
+
+/* ---------- mini mapa krajov ---------- */
+.region-map { width: 100%; height: auto; display: block; }
+.region-map.loading { background: #efe9dc; border-radius: 12px; }
+.region-map path { transition: fill 0.4s; }
+.rm-label { font: 700 15px system-ui, sans-serif; fill: #3b2f12; paint-order: stroke; stroke: rgba(255, 253, 248, 0.8); stroke-width: 3px; }
+.rm-label.dark { fill: #fff; stroke: rgba(20, 50, 37, 0.5); }
+.rm-legend { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; }
+.rm-legend i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgb(244, 222, 160), rgb(224, 165, 38), rgb(31, 77, 58)); }
+
+/* ---------- odznaky ---------- */
+.medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.6rem; }
+.medal { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.5rem; text-align: center; background: #fbf8f1; opacity: 0.55; filter: grayscale(1); }
+.medal.got { opacity: 1; filter: none; background: #fff8e3; border-color: #ecd28a; }
+.medal .m-icon { font-size: 1.7rem; line-height: 1.2; }
+.medal strong { display: block; font-size: 0.85rem; margin-top: 0.15rem; }
+.medal small { display: block; color: var(--muted); font-size: 0.72rem; line-height: 1.25; margin-top: 0.15rem; }
+.medal .m-bar { height: 4px; background: #eadfc6; border-radius: 2px; margin-top: 0.35rem; overflow: hidden; }
+.medal .m-bar i { display: block; height: 100%; background: var(--gold, #e0a526); }
+
+/* ---------- feed ---------- */
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
+.feed li:last-child { border-bottom: 0; }
+.feed .avatar.sm { width: 32px; height: 32px; font-size: 0.9rem; flex: none; }
+.feed .f-text { flex: 1; font-size: 0.92rem; }
+.feed .f-when { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.board-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+.board-filters select { flex: 1; min-width: 140px; }
+
+/* ---------- zdieľanie ---------- */
+.share-preview { width: 100%; max-width: 360px; border-radius: 14px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15); display: block; margin: 0.6rem auto; }
+.share-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- návrh miesta ---------- */
+.pick-map { height: 280px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.suggest-list { list-style: none; margin: 0; padding: 0; }
+.suggest-list li { padding: 0.7rem 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.3rem; }
+.suggest-list .row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.status { font-size: 0.75rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: #eee; }
+.status.pending { background: #fff1c9; }
+.status.approved { background: #d7f0df; }
+.status.rejected { background: #f6d6d6; }
+.row-inline { display: flex; gap: 0.5rem; flex-wrap: wrap; } .row-inline input { flex: 1; min-width: 180px; }

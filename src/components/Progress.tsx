@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { computeBadges } from '../lib/badges'
 import { MILESTONES, pct, type AppData } from '../lib/data'
+import type { Visits } from '../lib/store'
+import { RegionMap } from './RegionMap'
 
 export function Bar({ value, max, color }: { value: number; max: number; color?: string }) {
   return (
@@ -10,8 +13,12 @@ export function Bar({ value, max, color }: { value: number; max: number; color?:
   )
 }
 
-export function ProgressView({ data, visited, own }: { data: AppData; visited: Set<number>; own: boolean }) {
+export function ProgressView({ data, visits, own }: { data: AppData; visits: Visits; own: boolean }) {
   const [open, setOpen] = useState<string | null>(null)
+  const [allBadges, setAllBadges] = useState(false)
+  const visited = new Set(visits.keys())
+  const badges = computeBadges(data, visits)
+  const gotBadges = badges.filter((b) => b.got).length
   const main = data.places.filter((p) => p.tier === 'main')
   const doneMain = main.filter((p) => visited.has(p.id)).length
   const doneBonus = data.places.filter((p) => p.tier === 'bonus' && visited.has(p.id)).length
@@ -49,6 +56,34 @@ export function ProgressView({ data, visited, own }: { data: AppData; visited: S
       </section>
 
       <section className="card">
+        <h2>
+          Odznaky <small className="muted">{gotBadges} / {badges.length}</small>
+        </h2>
+        <div className="medals">
+          {[...badges]
+            .sort((a, b) => Number(b.got) - Number(a.got) || b.cur / b.target - a.cur / a.target)
+            .slice(0, allBadges ? undefined : 6)
+            .map((b) => (
+              <div key={b.id} className={'medal' + (b.got ? ' got' : '')} title={b.desc}>
+                <div className="m-icon" aria-hidden>
+                  {b.icon}
+                </div>
+                <strong>{b.name}</strong>
+                <small>{b.got ? b.desc : `${b.cur} / ${b.target} · ${b.desc}`}</small>
+                {!b.got && (
+                  <div className="m-bar">
+                    <i style={{ width: `${(b.cur / b.target) * 100}%` }} />
+                  </div>
+                )}
+              </div>
+            ))}
+        </div>
+        <button className="link-btn" onClick={() => setAllBadges(!allBadges)}>
+          {allBadges ? 'menej' : `zobraziť všetky (${badges.length})`}
+        </button>
+      </section>
+
+      <section className="card">
         <h2>Podľa kategórie</h2>
         <ul className="rows">
           {data.categories.map((c) => {
@@ -74,6 +109,12 @@ export function ProgressView({ data, visited, own }: { data: AppData; visited: S
 
       <section className="card">
         <h2>Podľa kraja</h2>
+        <RegionMap data={data} visited={visited} />
+        <div className="rm-legend">
+          <span>0 %</span>
+          <i />
+          <span>100 %</span>
+        </div>
         <ul className="rows">
           {data.regions.map((r) => {
             const all = main.filter((p) => p.region === r.id)

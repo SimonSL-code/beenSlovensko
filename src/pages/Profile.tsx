@@ -12,7 +12,7 @@ type PP = {
   followers: number
   following: number
   i_follow: boolean
-  visits: [number, string | null][]
+  visits: [number, string | null, boolean?][]
 }
 
 export function Profile() {
@@ -69,7 +69,7 @@ export function Profile() {
           </Link>
         )}
       </header>
-      <ProgressView data={data} visited={new Set(p.visits.map((v) => v[0]))} own={me} />
+      <ProgressView data={data} visits={new Map(p.visits.map(([id, date, verified]) => [id, { date, verified: !!verified }]))} own={me} />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { VrcholovaImport } from '../components/VrcholovaImport'
 import { useStore } from '../lib/store'
 import { sb } from '../lib/supabase'
 
@@ -135,6 +136,10 @@ export function Account() {
           </div>
         </>
       )}
+      <VrcholovaImport />
+      <p>
+        <Link to="/navrh">➕ Navrhnúť nové miesto{profile?.is_admin ? ' · schvaľovanie návrhov' : ''}</Link>
+      </p>
       <button className="btn btn-ghost" onClick={signOut}>
         Odhlásiť sa
       </button>
