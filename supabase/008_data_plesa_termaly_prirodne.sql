@@ -1,0 +1,11 @@
+-- 008 (dáta, aplikované cez execute_sql 2026-12-08):
+-- * nové kategórie: plesa (Plesá a jazerá), prirodne (Prírodné úkazy), termaly (Termálne kúpaliská)
+-- * plesá a prírodné úkazy: sk Wikipédia (Kategória:Plesá Vysokých/Západných/Nízkych Tatier, Tiesňavy/Kaňony/Skalné útvary na Slovensku),
+--   sitelinks z Wikidata, obec z OSM hraníc (admin_level=8); hlavný zoznam ručne vybraný, zvyšok bonus
+-- * termálne kúpaliská: OSM (leisure=water_park, amenity=public_bath, bath:type=thermal) z Geofabrik PBF, ručný výber
+-- * otváracie hodiny / vstupné / web z OSM tagov pre existujúce miesta (spárované cez osm_ref alebo wikidata)
+-- * výzvy: tatranske-plesa, divy-prirody, termalny-okruh
+-- * opravené súradnice: Oravská lesná železnica, Veľká Richňava, Banské múzeum v prírode, ozubnicová železnica,
+--   lanovka na Lomnický štít, lodný mlyn Kolárovo, vodný mlyn Jelka, Dubnícke opálové bane, Kostol sv. Ducha Žehra;
+--   „Vysoká pec Mária huta" premenovaná na Vysoká pec Etelka (Nižná Slaná)
+-- Pomocné funkcie: import.slugify(text), import.region_at(lat, lon); zdroj import.extra (jsonb).
