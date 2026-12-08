@@ -72,6 +72,7 @@ export function Account() {
             {err && <p className="error">{err}</p>}
           </form>
         )}
+        <VrcholovaImport />
       </div>
     )
   }

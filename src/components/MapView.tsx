@@ -62,6 +62,10 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ data, pla
     const rp = m.createPane('regions')
     rp.style.zIndex = '350'
     rp.style.pointerEvents = 'none'
+    // pri priblížení kraje zosvetli, aby neprekrývali mapu
+    const fade = () => (rp.style.opacity = m.getZoom() >= 10 ? '0.35' : m.getZoom() >= 9 ? '0.6' : '1')
+    m.on('zoomend', fade)
+    fade()
     loadRegionsGeo()
       .then((geo) => {
         regionsLayer.current = L.geoJSON(geo, {

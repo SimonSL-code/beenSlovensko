@@ -22,15 +22,20 @@ export function regionShapes(geo: GeoJSON.FeatureCollection, width: number): Reg
     const g = f.geometry as unknown as Geom
     const polys: Ring[][] = g.type === 'Polygon' ? [g.coordinates] : g.coordinates
     const rings = polys.flatMap((poly) => poly.map((ring) => ring.map(([lon, lat]) => project(lon, lat, scale))))
-    // štítok: ťažisko najväčšieho prstenca (dostatočné pre kraje)
+    // štítok: plošné ťažisko najväčšieho prstenca
     const outer = polys.map((p) => p[0]).sort((a, b) => b.length - a.length)[0]
-    let sx = 0
-    let sy = 0
-    for (const [lon, lat] of outer) {
-      sx += lon
-      sy += lat
+    let A = 0
+    let cx = 0
+    let cy = 0
+    for (let i = 0, j = outer.length - 1; i < outer.length; j = i++) {
+      const [x0, y0] = outer[j]
+      const [x1, y1] = outer[i]
+      const f = x0 * y1 - x1 * y0
+      A += f
+      cx += (x0 + x1) * f
+      cy += (y0 + y1) * f
     }
-    const label = project(sx / outer.length, sy / outer.length, scale)
+    const label = project(cx / (3 * A), cy / (3 * A), scale)
     const props = (f.properties ?? {}) as { id: number; name: string }
     return { id: Number(props.id ?? f.id), name: props.name, rings, label }
   })
