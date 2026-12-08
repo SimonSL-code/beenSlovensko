@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { MyData } from '../components/MyData'
 import { VrcholovaImport } from '../components/VrcholovaImport'
 import { useStore } from '../lib/store'
 import { getThemePref, setThemePref, type ThemePref } from '../lib/theme'
@@ -71,6 +72,9 @@ export function Account() {
               {busy ? 'Posielam…' : 'Poslať prihlasovací odkaz'}
             </button>
             {err && <p className="error">{err}</p>}
+            <p className="muted tiny">
+              Ako narábame s tvojimi údajmi: <Link to="/sukromie">ochrana súkromia</Link>.
+            </p>
           </form>
         )}
         <VrcholovaImport />
@@ -140,6 +144,7 @@ export function Account() {
       )}
       <VrcholovaImport />
       <ThemeSetting />
+      <MyData />
       <p>
         <Link to="/navrh">➕ Navrhnúť nové miesto{profile?.is_admin ? ' · schvaľovanie návrhov a hlásení' : ''}</Link>
       </p>

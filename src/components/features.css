@@ -76,3 +76,12 @@
 .cmp-vs { text-align: center; color: var(--muted); }
 .report { margin-top: 1rem; }
 .report-link { margin-top: 1rem; display: inline-block; color: var(--muted); }
+
+/* ---------- moje dáta / právne ---------- */
+.link-btn.danger { color: #c92a2a; align-self: flex-start; }
+.danger-zone { border: 1px solid #e5a3a3; background: rgba(201, 42, 42, 0.06); border-radius: 12px; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.btn-danger { background: #c92a2a; color: #fff; }
+.btn-danger:disabled { opacity: 0.5; }
+.legal h2 { margin-top: 1.4rem; }
+.legal p, .legal li { line-height: 1.55; }
+.legal ul { padding-left: 1.2rem; }

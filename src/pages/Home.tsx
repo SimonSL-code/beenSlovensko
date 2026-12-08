@@ -267,7 +267,7 @@ export function Home() {
               {sortedList.length === 0 && <li className="empty">Nič sa nenašlo. Skús zmeniť filtre.</li>}
               {sortedList.length > 400 && <li className="empty">Zobrazených 400 z {sortedList.length}. Spresni filter.</li>}
               <li className="empty suggest-hint">
-                Chýba ti tu niečo? <Link to="/navrh">Navrhni miesto</Link>
+                Chýba ti tu niečo? <Link to="/navrh">Navrhni miesto</Link> · <Link to="/sukromie">Súkromie</Link>
               </li>
             </ul>
           </>
