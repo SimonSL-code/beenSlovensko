@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const REPO = 'https://github.com/SimonSL-code/beenSlovensko/issues'
+const CONTACT = 'beenslovensko@gmail.com'
 
 export function Privacy() {
   return (
@@ -10,7 +10,7 @@ export function Privacy() {
 
       <p>
         Been Slovensko je nekomerčný projekt, ktorý prevádzkuje <strong>Šimon Lešiga</strong> ako súkromná osoba. Snažíme sa zbierať čo najmenej údajov a nič
-        nepredávame ani nezdieľame na reklamu. Otázky a žiadosti posielaj cez <a href={REPO}>GitHub</a>.
+        nepredávame ani nezdieľame na reklamu. Otázky a žiadosti posielaj na <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.
       </p>
 
       <h2>Bez prihlásenia</h2>
