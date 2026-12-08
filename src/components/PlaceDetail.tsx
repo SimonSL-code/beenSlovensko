@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { fmtDate, loadPlaceDetail, type Place, type PlaceDetail as PD } from '../lib/data'
 import { Gallery } from './Gallery'
 import { Journal } from './Journal'
+import { ReportForm } from './ReportForm'
 import { CHECKIN_RADIUS_KM, distanceKm, fmtKm, getPosition } from '../lib/geo'
 import { useStore } from '../lib/store'
 
@@ -9,6 +10,7 @@ export function PlaceDetail({ place, onClose, onFocus }: { place: Place; onClose
   const { data, visits, toggleVisit, setVisitDate, session, wishlist, toggleWish, checkIn, toast } = useStore()
   const [detail, setDetail] = useState<PD | null>(null)
   const [checking, setChecking] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const wished = wishlist.has(place.id)
 
   const doCheckIn = async () => {
@@ -33,6 +35,7 @@ export function PlaceDetail({ place, onClose, onFocus }: { place: Place; onClose
   const challenges = data!.challenges.filter((c) => c.places.includes(place.id))
 
   useEffect(() => {
+    setReporting(false)
     setDetail(null)
     setErr(false)
     loadPlaceDetail(place.id, place).then(setDetail).catch(() => setErr(true))
@@ -148,6 +151,14 @@ export function PlaceDetail({ place, onClose, onFocus }: { place: Place; onClose
       {detail?.description && place.wiki && <p className="muted tiny">Popis: Wikipédia, CC BY-SA 4.0</p>}
 
       {visit && <Journal placeId={place.id} />}
+
+      {reporting ? (
+        <ReportForm place={place} onDone={() => setReporting(false)} />
+      ) : (
+        <button className="link-btn report-link" onClick={() => setReporting(true)}>
+          ⚑ Nahlásiť chybu
+        </button>
+      )}
 
       {challenges.length > 0 && (
         <div className="detail-challenges">

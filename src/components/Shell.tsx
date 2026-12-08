@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useStore } from '../lib/store'
+import { resolvedTheme, setThemePref } from '../lib/theme'
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
 
@@ -44,6 +45,21 @@ function InstallHint() {
   )
 }
 
+function ThemeButton() {
+  const [t, setT] = useState(() => resolvedTheme())
+  useEffect(() => {
+    const h = (e: Event) => setT((e as CustomEvent<'light' | 'dark'>).detail)
+    window.addEventListener('bs-theme', h)
+    return () => window.removeEventListener('bs-theme', h)
+  }, [])
+  const next = t === 'dark' ? 'light' : 'dark'
+  return (
+    <button className="theme-btn" onClick={() => setThemePref(next)} aria-label={next === 'dark' ? 'Zapnúť tmavý režim' : 'Zapnúť svetlý režim'} title={next === 'dark' ? 'Tmavý režim' : 'Svetlý režim'}>
+      {t === 'dark' ? '☀️' : '🌙'}
+    </button>
+  )
+}
+
 const NAV = [
   { to: '/', label: 'Mapa', icon: '🗺️', end: true },
   { to: '/pokrok', label: 'Pokrok', icon: '📊' },
@@ -71,6 +87,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </NavLink>
           ))}
         </nav>
+        <ThemeButton />
         <div className="top-count" title="Navštívené zo zoznamu známych miest">
           <strong>{done}</strong>/{total}
         </div>

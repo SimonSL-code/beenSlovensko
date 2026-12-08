@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { Compare } from '../components/Compare'
 import { ProgressView } from '../components/Progress'
 import { useStore } from '../lib/store'
 import { sb } from '../lib/supabase'
@@ -17,7 +18,7 @@ type PP = {
 
 export function Profile() {
   const { username = '' } = useParams()
-  const { data, session, toast } = useStore()
+  const { data, session, toast, visits } = useStore()
   const [p, setP] = useState<PP | null | undefined>(undefined)
 
   const load = useCallback(() => {
@@ -69,6 +70,7 @@ export function Profile() {
           </Link>
         )}
       </header>
+      {!me && <Compare data={data} mine={new Set(visits.keys())} theirs={new Set(p.visits.map((v) => v[0]))} name={p.display_name || p.username} />}
       <ProgressView data={data} visits={new Map(p.visits.map(([id, date, verified]) => [id, { date, verified: !!verified }]))} own={me} />
     </div>
   )

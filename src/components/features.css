@@ -1,6 +1,6 @@
 /* ---------- check-in, wishlist, denník, fakty ---------- */
 .visit-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; width: 100%; }
-.btn.wish.on { color: #c2255c; border-color: #f2a7bf; background: #fff0f4; }
+.btn.wish.on { color: #c2255c; border-color: #f2a7bf; background: var(--wish-bg); }
 .chip-verified { background: #2a6fdb; color: #fff; }
 
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.8rem; margin: 0.9rem 0 0; font-size: 0.9rem; }
@@ -10,18 +10,18 @@
 
 .journal { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.5rem; }
 .journal h3 { margin: 0; font-size: 1rem; }
-.journal textarea { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: #fff; resize: vertical; }
+.journal textarea { width: 100%; font: inherit; padding: 0.55rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--field); resize: vertical; }
 .journal .btn { align-self: flex-start; }
 .my-photos { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.my-photo { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); padding: 0; background: #efe9dc; }
+.my-photo { width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); padding: 0; background: var(--track); }
 .my-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .my-photo.add { font-size: 1.1rem; color: var(--green); border-style: dashed; }
 .lightbox .lb-bar { display: flex; gap: 0.5rem; justify-content: center; }
 
 /* ---------- mini mapa krajov ---------- */
 .region-map { width: 100%; height: auto; display: block; }
-.region-map.loading { background: #efe9dc; border-radius: 12px; }
-.region-map path { transition: fill 0.4s; }
+.region-map.loading { background: var(--track); border-radius: 12px; }
+.region-map path { transition: fill 0.4s; stroke: var(--paper); }
 .rm-label { font: 700 15px system-ui, sans-serif; fill: #3b2f12; paint-order: stroke; stroke: rgba(255, 253, 248, 0.8); stroke-width: 3px; }
 .rm-label.dark { fill: #fff; stroke: rgba(20, 50, 37, 0.5); }
 .rm-legend { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); margin-top: 0.4rem; }
@@ -29,12 +29,12 @@
 
 /* ---------- odznaky ---------- */
 .medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.6rem; }
-.medal { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.5rem; text-align: center; background: #fbf8f1; opacity: 0.55; filter: grayscale(1); }
-.medal.got { opacity: 1; filter: none; background: #fff8e3; border-color: #ecd28a; }
+.medal { border: 1px solid var(--line); border-radius: 12px; padding: 0.6rem 0.5rem; text-align: center; background: var(--hover); opacity: 0.55; filter: grayscale(1); }
+.medal.got { opacity: 1; filter: none; background: var(--warn-bg); border-color: #ecd28a; }
 .medal .m-icon { font-size: 1.7rem; line-height: 1.2; }
 .medal strong { display: block; font-size: 0.85rem; margin-top: 0.15rem; }
 .medal small { display: block; color: var(--muted); font-size: 0.72rem; line-height: 1.25; margin-top: 0.15rem; }
-.medal .m-bar { height: 4px; background: #eadfc6; border-radius: 2px; margin-top: 0.35rem; overflow: hidden; }
+.medal .m-bar { height: 4px; background: var(--track); border-radius: 2px; margin-top: 0.35rem; overflow: hidden; }
 .medal .m-bar i { display: block; height: 100%; background: var(--gold, #e0a526); }
 
 /* ---------- feed ---------- */
@@ -61,3 +61,18 @@
 .status.approved { background: #d7f0df; }
 .status.rejected { background: #f6d6d6; }
 .row-inline { display: flex; gap: 0.5rem; flex-wrap: wrap; } .row-inline input { flex: 1; min-width: 180px; }
+
+/* ---------- porovnanie ---------- */
+.cmp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.5rem; }
+.cmp-stat { border: 2px solid var(--c); border-radius: 12px; background: var(--field); padding: 0.5rem; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.cmp-stat strong { font-size: 1.5rem; color: var(--c); line-height: 1.1; }
+.cmp-stat span { font-size: 0.8rem; text-align: center; overflow-wrap: anywhere; }
+.cmp-stat.off { opacity: 0.4; border-style: dashed; }
+.cmp-map { height: 300px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 0.5rem 0 0.8rem; }
+.cmp-regions { list-style: none; margin: 0 0 1rem; padding: 0; }
+.cmp-regions li { display: grid; grid-template-columns: 1fr 2.2rem 0.6rem 2.2rem 3rem; align-items: center; padding: 0.25rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.cmp-n { text-align: center; font-weight: 600; opacity: 0.75; }
+.cmp-n.lead { opacity: 1; font-weight: 800; }
+.cmp-vs { text-align: center; color: var(--muted); }
+.report { margin-top: 1rem; }
+.report-link { margin-top: 1rem; display: inline-block; color: var(--muted); }

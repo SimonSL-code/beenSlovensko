@@ -6,6 +6,7 @@ import { Shell } from './components/Shell'
 import './index.css'
 import './components/features.css'
 import { StoreProvider } from './lib/store'
+import { initTheme } from './lib/theme'
 import { Account } from './pages/Account'
 import { Home } from './pages/Home'
 import { Leaderboard } from './pages/Leaderboard'
@@ -14,6 +15,7 @@ import { Stats } from './pages/Stats'
 import { Suggest } from './pages/Suggest'
 
 registerSW({ immediate: true })
+initTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

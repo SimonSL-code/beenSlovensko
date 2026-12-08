@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { VrcholovaImport } from '../components/VrcholovaImport'
 import { useStore } from '../lib/store'
+import { getThemePref, setThemePref, type ThemePref } from '../lib/theme'
 import { sb } from '../lib/supabase'
 
 export function Account() {
@@ -138,12 +139,43 @@ export function Account() {
         </>
       )}
       <VrcholovaImport />
+      <ThemeSetting />
       <p>
-        <Link to="/navrh">➕ Navrhnúť nové miesto{profile?.is_admin ? ' · schvaľovanie návrhov' : ''}</Link>
+        <Link to="/navrh">➕ Navrhnúť nové miesto{profile?.is_admin ? ' · schvaľovanie návrhov a hlásení' : ''}</Link>
       </p>
       <button className="btn btn-ghost" onClick={signOut}>
         Odhlásiť sa
       </button>
     </div>
+  )
+}
+
+function ThemeSetting() {
+  const [pref, setPref] = useState<ThemePref>(getThemePref)
+  const opts: [ThemePref, string][] = [
+    ['auto', 'Podľa systému'],
+    ['light', 'Svetlý'],
+    ['dark', 'Tmavý'],
+  ]
+  return (
+    <section className="card form">
+      <h2>Vzhľad</h2>
+      <div className="tabs" role="radiogroup" aria-label="Farebný režim">
+        {opts.map(([v, l]) => (
+          <button
+            key={v}
+            role="radio"
+            aria-checked={pref === v}
+            className={pref === v ? 'on' : ''}
+            onClick={() => {
+              setPref(v)
+              setThemePref(v)
+            }}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+    </section>
   )
 }

@@ -1,7 +1,8 @@
-import L from 'leaflet'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getPosition } from '../lib/geo'
+import { PickMap } from '../components/PickMap'
+import { REPORT_KINDS, type ReportKind } from '../components/ReportForm'
+import { distanceKm, getPosition } from '../lib/geo'
 import { useStore } from '../lib/store'
 import { sb } from '../lib/supabase'
 
@@ -18,37 +19,8 @@ type Sug = {
   created_at: string
   user_id: string
 }
+type Rep = { id: number; place_id: number; kind: ReportKind; note: string | null; lat: number | null; lon: number | null; created_at: string }
 const STATUS = { pending: 'čaká na schválenie', approved: 'schválené', rejected: 'zamietnuté' }
-
-function PickMap({ value, onChange }: { value: [number, number] | null; onChange: (v: [number, number]) => void }) {
-  const el = useRef<HTMLDivElement>(null)
-  const map = useRef<L.Map | null>(null)
-  const mk = useRef<L.CircleMarker | null>(null)
-  const cb = useRef(onChange)
-  cb.current = onChange
-  useEffect(() => {
-    if (!el.current || map.current) return
-    const m = L.map(el.current, { minZoom: 6 }).fitBounds([
-      [47.73, 16.83],
-      [49.62, 22.57],
-    ])
-    L.tileLayer('https://outdoor.tiles.freemap.sk/{z}/{x}/{y}', { maxZoom: 19, attribution: '&copy; Freemap Slovakia, OpenStreetMap' }).addTo(m)
-    m.on('click', (e: L.LeafletMouseEvent) => cb.current([+e.latlng.lat.toFixed(6), +e.latlng.lng.toFixed(6)]))
-    map.current = m
-    return () => {
-      m.remove()
-      map.current = null
-    }
-  }, [])
-  useEffect(() => {
-    const m = map.current
-    if (!m || !value) return
-    if (!mk.current) mk.current = L.circleMarker(value, { radius: 9, color: '#fff', weight: 3, fillColor: '#c2255c', fillOpacity: 1 }).addTo(m)
-    else mk.current.setLatLng(value)
-    if (!m.getBounds().contains(value) || m.getZoom() < 10) m.setView(value, Math.max(m.getZoom(), 13))
-  }, [value])
-  return <div ref={el} className="pick-map" />
-}
 
 export function Suggest() {
   const { data, session, profile, toast, refreshData } = useStore()
@@ -60,6 +32,7 @@ export function Suggest() {
   const [busy, setBusy] = useState(false)
   const [mine, setMine] = useState<Sug[]>([])
   const [pending, setPending] = useState<Sug[]>([])
+  const [reports, setReports] = useState<Rep[]>([])
   const uid = session?.user.id
 
   const load = useCallback(async () => {
@@ -68,6 +41,10 @@ export function Suggest() {
     const all = (rows ?? []) as Sug[]
     setMine(all.filter((s) => s.user_id === uid))
     setPending(profile?.is_admin ? all.filter((s) => s.status === 'pending') : [])
+    if (profile?.is_admin) {
+      const { data: reps } = await sb.from('place_reports').select('id,place_id,kind,note,lat,lon,created_at').eq('status', 'pending').order('created_at')
+      setReports((reps ?? []) as Rep[])
+    }
   }, [uid, profile?.is_admin])
   useEffect(() => {
     void load()
@@ -121,6 +98,14 @@ export function Suggest() {
     if (error) return toast(error.message)
     toast(approve ? `Pridané: ${s.name}` : 'Zamietnuté')
     if (approve && r) await refreshData()
+    void load()
+  }
+
+  const resolve = async (r: Rep, apply: boolean) => {
+    const { error } = await sb.rpc('resolve_report', { p_id: r.id, p_apply: apply })
+    if (error) return toast(error.message)
+    toast(apply ? (r.lat ? 'Miesto presunuté' : 'Vybavené') : 'Zamietnuté')
+    if (apply && r.lat) await refreshData()
     void load()
   }
 
@@ -210,6 +195,51 @@ export function Suggest() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {profile?.is_admin && (
+        <section className="card">
+          <h2>Nahlásené chyby ({reports.length})</h2>
+          {!reports.length && <p className="muted">Nič nečaká.</p>}
+          <ul className="suggest-list">
+            {reports.map((r) => {
+              const p = data.byId.get(r.place_id)
+              return (
+                <li key={r.id}>
+                  <strong>{p ? <Link to={`/miesto/${p.slug}`}>{p.name}</Link> : `#${r.place_id}`}</strong>
+                  <span className="muted small">
+                    {REPORT_KINDS[r.kind]} · {new Date(r.created_at).toLocaleDateString('sk-SK')}
+                    {r.lat && r.lon && (
+                      <>
+                        {' · '}
+                        <a href={`https://www.freemap.sk/?map=17/${r.lat}/${r.lon}&layers=X`} target="_blank" rel="noreferrer">
+                          navrhnutá poloha ↗
+                        </a>
+                        {p && <> ({Math.round(distanceKm(p.lat, p.lon, r.lat, r.lon) * 1000)} m od súčasnej)</>}
+                      </>
+                    )}
+                  </span>
+                  {r.note && <span className="small">{r.note}</span>}
+                  <div className="row">
+                    {r.lat && r.lon ? (
+                      <button className="btn btn-small btn-primary" onClick={() => resolve(r, true)}>
+                        Presunúť a vybaviť
+                      </button>
+                    ) : (
+                      <button className="btn btn-small btn-primary" onClick={() => resolve(r, true)}>
+                        Vybavené
+                      </button>
+                    )}
+                    <button className="btn btn-small btn-ghost" onClick={() => resolve(r, false)}>
+                      Zamietnuť
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="muted tiny">Iné opravy (názov, zatvorené, duplicita) treba spraviť ručne v databáze – tlačidlo hlásenie len označí ako vybavené.</p>
         </section>
       )}
 
