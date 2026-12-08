@@ -27,7 +27,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/\.[a-z0-9]+$/i],
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globIgnores: ['og.png'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co') && /\/rpc\/(app_data|regions_geojson|place_detail)/.test(url.pathname),
