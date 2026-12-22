@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Compare } from '../components/Compare'
 import { ProgressView } from '../components/Progress'
+import { plural } from '../lib/data'
 import { useStore } from '../lib/store'
 import { sb } from '../lib/supabase'
 
@@ -26,13 +27,15 @@ export function Profile() {
   }, [username])
   useEffect(load, [load, session])
 
-  if (!data || p === undefined) return <div className="page">Načítavam…</div>
+  if (!data || p === undefined) return <div className="loading">Načítavam profil…</div>
   if (p === null)
     return (
       <div className="page narrow">
         <h1>Profil sa nenašiel</h1>
         <p>Používateľ @{username} neexistuje alebo má súkromný profil.</p>
-        <Link to="/rebricek">← Rebríček</Link>
+        <Link className="btn btn-soft" to="/rebricek">
+          Späť na rebríček
+        </Link>
       </div>
     )
 
@@ -56,16 +59,16 @@ export function Profile() {
         <div>
           <h1>{p.display_name || p.username}</h1>
           <p className="muted">
-            @{p.username} · {p.followers} sledujúcich · sleduje {p.following}
+            @{p.username}, {p.followers} {plural(p.followers, ['sledujúci', 'sledujúci', 'sledujúcich'])}, sleduje {p.following}
           </p>
         </div>
         {!me && (
-          <button className={'btn ' + (p.i_follow ? 'btn-ghost' : 'btn-primary')} onClick={follow}>
-            {p.i_follow ? 'Sledujem ✓' : 'Sledovať'}
+          <button className={'btn btn-small ' + (p.i_follow ? 'btn-ghost' : 'btn-primary')} onClick={follow}>
+            {p.i_follow ? 'Sledujem' : 'Sledovať'}
           </button>
         )}
         {me && (
-          <Link className="btn btn-ghost" to="/ucet">
+          <Link className="btn btn-small btn-ghost" to="/ucet">
             Upraviť profil
           </Link>
         )}

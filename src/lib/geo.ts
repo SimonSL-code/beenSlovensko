@@ -45,27 +45,6 @@ export function shapePath(s: RegionShape) {
   return s.rings.map((r) => 'M' + r.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L') + 'Z').join('')
 }
 
-/** Farba podľa percenta: 0 % béžová → 50 % zlatá → 100 % lesná zelená. */
-export function progressColor(pct: number) {
-  const stops: [number, [number, number, number]][] = [
-    [0, [236, 230, 216]],
-    [1, [244, 222, 160]],
-    [50, [224, 165, 38]],
-    [100, [31, 77, 58]],
-  ]
-  const p = Math.max(0, Math.min(100, pct))
-  for (let i = 1; i < stops.length; i++) {
-    const [p1, c1] = stops[i]
-    const [p0, c0] = stops[i - 1]
-    if (p <= p1) {
-      const t = p1 === p0 ? 1 : (p - p0) / (p1 - p0)
-      const c = c0.map((v, k) => Math.round(v + (c1[k] - v) * t))
-      return `rgb(${c[0]},${c[1]},${c[2]})`
-    }
-  }
-  return 'rgb(31,77,58)'
-}
-
 /** Pokrok v jednotlivých krajoch (len hlavný zoznam). */
 export function regionProgress(data: AppData, visited: Set<number>) {
   const res = new Map<number, { done: number; total: number; pct: number }>()

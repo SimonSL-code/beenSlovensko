@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { distanceKm } from '../lib/geo'
 import { fmtDate, type Place } from '../lib/data'
 import { useStore } from '../lib/store'
+import { CatDot } from './Icon'
 
 // Vrcholová kniha – sesterská appka na zdolané vrcholy (verejné profily sú čitateľné cez REST)
 const VK_URL = 'https://btygarfbgcdpjlmnbtln.supabase.co/rest/v1'
@@ -75,7 +76,7 @@ export function VrcholovaImport() {
   const fresh = matches?.filter((m) => !m.have).length ?? 0
   return (
     <section className="card form">
-      <h2>⛰️ Prepojenie s Vrcholovou knihou</h2>
+      <h2>Vrcholová kniha</h2>
       <p className="muted small">Načíta tvoje zdolané vrcholy z verejného profilu vo Vrcholovej knihe a pridá ich sem (strechy pohorí, tatranské štíty, rozhľadne na vrcholoch).</p>
       <form className="row-inline" onSubmit={load}>
         <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="používateľské meno vo Vrcholovej knihe" aria-label="Meno vo Vrcholovej knihe" required />
@@ -94,8 +95,9 @@ export function VrcholovaImport() {
             <ul className="recent">
               {matches.map((m) => (
                 <li key={m.place.id}>
-                  <span>
-                    {m.have ? '✓' : '＋'} {m.place.name}
+                  <CatDot cat={m.place.cat} size={38} on={m.have} />
+                  <span className="grow">
+                    {m.place.name}
                     {m.peak !== m.place.name && <span className="muted small"> ({m.peak})</span>}
                   </span>
                   <span className="muted small">{m.date ? fmtDate(m.date) : ''}</span>

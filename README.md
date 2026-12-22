@@ -5,12 +5,14 @@ Webová appka v štýle **Been** pre zaujímavosti Slovenska. Zaznač si hrady, 
 **Naživo:** https://been-slovensko.vercel.app
 
 ## Funkcie
-- Mapa (Leaflet) s podkladmi Freemap turistická mapa, ortofoto (GKÚ/NLC), OpenStreetMap. Na mobile mapa hore, zoznam dole.
-- 12 kategórií, hlavný zoznam **254 známych miest** + ~450 bonusových (predvolene skryté).
-- Detail miesta: kategória, obec, kraj, popis zo sk Wikipédie, odkazy (Wikipédia, Freemap, navigácia), tlačidlo „Bol som tu“ s dátumom.
-- Pokrok podľa kategórie a kraja, míľniky 10/25/50/100/150/200/250, výzvy (UNESCO, sprístupnené jaskyne, Hrady Považia, Drevené chrámy východu, Kúpele, Pamiatkové rezervácie).
-- Účet cez e-mailový odkaz (Supabase Auth), synchronizácia mobil/PC, režim hosťa (návštevy v zariadení sa po prihlásení prenesú), verejný profil `/u/<meno>`, sledovanie, rebríček.
-- PWA: inštalácia na plochu, offline cache dát a dlaždíc.
+- Mapa Slovenska s krajmi podľa pokroku; po priblížení podklad Freemap (turistická mapa, ortofoto) alebo OpenStreetMap a značky s piktogramami.
+- 17 kategórií, hlavný zoznam **350 známych miest** a 615 bonusových (predvolene skryté).
+- Mobil: výsuvný panel so zoznamom a detailom nad mapou. Počítač: zoznam vľavo, detail vpravo.
+- Detail miesta: fotky z Wikimedie, popis zo sk Wikipédie, otváracie hodiny, overenie polohou, „Chcem navštíviť“, súkromný denník.
+- Pokrok: kraje „potlačené“ modrotlačou, míľniky, kategórie, výzvy, odznaky, obrázok na zdieľanie.
+- **Môj rok** (`/rok/2026`): prehľad roka s obrázkom na zdieľanie.
+- Účet cez e-mailový odkaz (Supabase Auth), synchronizácia, režim hosťa, verejný profil `/u/<meno>`, sledovanie, porovnanie, rebríček.
+- PWA: inštalácia na plochu, offline cache. Keď Supabase neodpovedá, katalóg sa načíta zo zálohy v `public/data`.
 
 ## Technológie
 Vite + React + TypeScript, Leaflet, vite-plugin-pwa · Supabase (Postgres + PostGIS, Auth, RLS) · Vercel.
@@ -21,6 +23,16 @@ npm install
 cp .env.example .env.local   # verejné (publishable) hodnoty
 npm run dev
 ```
+
+## Dizajn (modrotlač)
+- `src/index.css` – farby, písma a spoločné prvky (svetlý aj tmavý režim), `src/fonts.css` – Podkova a Golos Text.
+- `src/lib/ornament.ts` – kvety, pásy, medailóny a vzory krajov ako SVG cesty; kreslí ich React aj canvas.
+- `src/lib/catIcons.ts` – piktogramy kategórií, `src/components/Icon.tsx` – ikony rozhrania.
+- `scripts/brand.mjs` → `public/icon.svg`, `scripts/og` → `public/og.png`.
+- `scripts/snapshot.mjs` – pri builde obnoví zálohu katalógu v `public/data`.
+
+## Dátum návštevy
+`visits.visited_on` je presný deň, `visits.visited_year` rok, keď deň nepoznáme. Do 22. 12. 2026 appka pri odškrtnutí sama zapísala dnešný deň; také dátumy (`visited_on` = deň `created_at`) appka berie ako neznáme.
 
 ## Databáza (`supabase/`)
 - `migrations/001_schema.sql` – tabuľky `regions`, `categories`, `places`, `challenges`, `challenge_places`, `profiles`, `visits`, `follows`, RLS a RPC (`app_data`, `regions_geojson`, `place_detail`, `leaderboard`, `public_profile`, `search_profiles`).

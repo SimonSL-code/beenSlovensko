@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Icon } from '../components/Icon'
+import { InstallHint } from '../components/InstallHint'
 import { MyData } from '../components/MyData'
 import { VrcholovaImport } from '../components/VrcholovaImport'
+import { plural } from '../lib/data'
 import { useStore } from '../lib/store'
 import { getThemePref, setThemePref, type ThemePref } from '../lib/theme'
 import { sb } from '../lib/supabase'
@@ -43,10 +46,10 @@ export function Account() {
       <div className="page narrow">
         <h1>Prihlásenie</h1>
         <p>Pošleme ti e-mail s odkazom na prihlásenie, bez hesla. Návštevy sa potom synchronizujú medzi mobilom a PC a môžeš mať verejný profil.</p>
-        {visits.size > 0 && <p className="note">V tomto zariadení máš {visits.size} návštev. Po prihlásení sa prenesú do účtu.</p>}
+        {visits.size > 0 && <p className="note">V tomto zariadení máš {visits.size} {plural(visits.size, ['miesto', 'miesta', 'miest'])}. Po prihlásení sa prenesú do účtu.</p>}
         {sent ? (
-          <div className="card success form">
-            <strong>Skontroluj e-mail.</strong>
+          <div className="card form">
+            <h2>Skontroluj e-mail</h2>
             <p>Na adresu {email} sme poslali odkaz na prihlásenie. Otvor ho na tomto zariadení.</p>
             <form className="form" onSubmit={verify}>
               <label>
@@ -59,7 +62,7 @@ export function Account() {
             </form>
             {err && <p className="error">{err}</p>}
             <button className="link-btn" onClick={() => setSent(false)}>
-              Poslať znova / iný e-mail
+              Poslať znova alebo na iný e-mail
             </button>
           </div>
         ) : (
@@ -77,6 +80,8 @@ export function Account() {
             </p>
           </form>
         )}
+        <InstallHint />
+        <ThemeSetting />
         <VrcholovaImport />
       </div>
     )
@@ -86,7 +91,7 @@ export function Account() {
     e.preventDefault()
     const msg = await updateProfile({ username: username.trim().toLowerCase(), display_name: displayName.trim() || null })
     setErr(msg)
-    if (!msg) toast('Profil uložený')
+    if (!msg) toast('Profil je uložený')
   }
   const shareUrl = profile ? `${location.origin}/u/${profile.username}` : ''
   const share = async () => {
@@ -94,7 +99,7 @@ export function Account() {
       if (navigator.share) await navigator.share({ title: 'Môj Been Slovensko', url: shareUrl })
       else {
         await navigator.clipboard.writeText(shareUrl)
-        toast('Odkaz skopírovaný')
+        toast('Odkaz je skopírovaný')
       }
     } catch {
       /* zrušené */
@@ -120,7 +125,7 @@ export function Account() {
             {err && <p className="error">{err}</p>}
           </form>
           <div className="card form">
-            <label className="switch big">
+            <label className="switch">
               <input
                 type="checkbox"
                 checked={profile.is_public}
@@ -134,19 +139,24 @@ export function Account() {
             {profile.is_public && (
               <div className="share">
                 <Link to={`/u/${profile.username}`}>{shareUrl}</Link>
-                <button className="btn btn-ghost" onClick={share}>
-                  Zdieľať
+                <button className="btn btn-soft" onClick={share}>
+                  <Icon name="share" size={18} />
+                  Zdieľať profil
                 </button>
               </div>
             )}
           </div>
         </>
       )}
-      <VrcholovaImport />
+      <InstallHint />
       <ThemeSetting />
+      <VrcholovaImport />
       <MyData />
       <p>
-        <Link to="/navrh">➕ Navrhnúť nové miesto{profile?.is_admin ? ' · schvaľovanie návrhov a hlásení' : ''}</Link>
+        <Link className="btn btn-soft" to="/navrh">
+          <Icon name="plus" size={18} />
+          {profile?.is_admin ? 'Návrhy miest a hlásenia chýb' : 'Navrhnúť nové miesto'}
+        </Link>
       </p>
       <button className="btn btn-ghost" onClick={signOut}>
         Odhlásiť sa
@@ -158,14 +168,14 @@ export function Account() {
 function ThemeSetting() {
   const [pref, setPref] = useState<ThemePref>(getThemePref)
   const opts: [ThemePref, string][] = [
-    ['auto', 'Podľa systému'],
+    ['auto', 'Systém'],
     ['light', 'Svetlý'],
     ['dark', 'Tmavý'],
   ]
   return (
     <section className="card form">
       <h2>Vzhľad</h2>
-      <div className="tabs" role="radiogroup" aria-label="Farebný režim">
+      <div className="seg" style={{ marginBottom: 0 }} role="radiogroup" aria-label="Farebný režim">
         {opts.map(([v, l]) => (
           <button
             key={v}

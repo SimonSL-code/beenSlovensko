@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { sb } from '../lib/supabase'
+import { Icon } from './Icon'
 
 type Photo = { id: number; path: string; url: string | null }
 const BUCKET = 'visit-photos'
@@ -62,7 +63,7 @@ export function Journal({ placeId }: { placeId: number }) {
       : await sb.from('journal').delete().eq('user_id', uid).eq('place_id', placeId)
     if (error) return toast('Poznámku sa nepodarilo uložiť')
     setSaved(note)
-    toast('Poznámka uložená')
+    toast('Poznámka je uložená')
   }
 
   const upload = async (files: FileList | null) => {
@@ -118,7 +119,7 @@ export function Journal({ placeId }: { placeId: number }) {
           </button>
         ))}
         <button className="my-photo add" onClick={() => fileRef.current?.click()} disabled={busy} aria-label="Pridať fotky">
-          {busy ? '⏳' : '＋📷'}
+          <Icon name={busy ? 'clock' : 'camera'} size={28} />
         </button>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => upload(e.target.files)} />
       </div>
@@ -127,10 +128,10 @@ export function Journal({ placeId }: { placeId: number }) {
         <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setBig(null)}>
           {big.url && <img src={big.url} alt="" onClick={(e) => e.stopPropagation()} />}
           <div className="lb-bar" onClick={(e) => e.stopPropagation()}>
-            <button className="btn btn-small btn-ghost" onClick={() => remove(big)}>
+            <button className="btn btn-small btn-outline" onClick={() => remove(big)}>
               Zmazať fotku
             </button>
-            <button className="btn btn-small btn-primary" onClick={() => setBig(null)}>
+            <button className="btn btn-small btn-paper" onClick={() => setBig(null)}>
               Zavrieť
             </button>
           </div>

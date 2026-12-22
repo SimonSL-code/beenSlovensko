@@ -1,158 +1,281 @@
 import { computeBadges } from './badges'
-import { loadRegionsGeo, type AppData } from './data'
-import { progressColor, regionProgress, regionShapes, SK_H, SK_W } from './geo'
+import { catIcon } from './catIcons'
+import { loadRegionsGeo, plural, type AppData } from './data'
+import { project, regionProgress, regionShapes, SK_H, SK_W, type RegionShape } from './geo'
+import { bandTile, bandTileWidth, PRINT_FILL, printLevel, printTile } from './ornament'
 import type { Visits } from './store'
+import type { YearStats } from './year'
 
-const W = 1080
-const H = 1350
-const GREEN = '#1f4d3a'
-const GOLD = '#e0a526'
-const CREAM = '#f6f1e7'
-const INK = '#1d2a24'
-const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+const IND = '#1b2c6b'
+const GROUND = '#e6ecf8'
+const INK = '#16224f'
+const MUTED = '#56628c'
+const DISPLAY = 'Podkova, Georgia, serif'
+const TEXT = '"Golos Text", "Segoe UI", sans-serif'
+type Ctx = CanvasRenderingContext2D
 
-function roundRect(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+async function canvas(w: number, h: number): Promise<[HTMLCanvasElement, Ctx]> {
+  // slovenské znaky sú v samostatnom súbore písma, preto text s mäkčeňmi
+  await Promise.all(['800 100px Podkova', '700 40px Podkova', '600 30px "Golos Text"', '400 30px "Golos Text"'].map((f) => document.fonts.load(f, 'Môj ľščťž 0123'))).catch(() => {})
+  const cv = document.createElement('canvas')
+  cv.width = w
+  cv.height = h
+  return [cv, cv.getContext('2d')!]
+}
+const toBlob = (cv: HTMLCanvasElement) => new Promise<Blob>((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'))
+
+function band(c: Ctx, y: number, w: number, h: number) {
+  const step = bandTileWidth(h)
+  const p = new Path2D(bandTile(h))
+  c.save()
   c.beginPath()
-  c.moveTo(x + r, y)
-  c.arcTo(x + w, y, x + w, y + h, r)
-  c.arcTo(x + w, y + h, x, y + h, r)
-  c.arcTo(x, y + h, x, y, r)
-  c.arcTo(x, y, x + w, y, r)
-  c.closePath()
+  c.rect(0, y, w, h)
+  c.clip()
+  c.fillStyle = '#fff'
+  for (let x = 0; x < w; x += step) {
+    c.save()
+    c.translate(x, y)
+    c.fill(p)
+    c.restore()
+  }
+  c.restore()
 }
 
-/** Obrázok s pokrokom na zdieľanie (1080×1350, formát pre Instagram/WhatsApp). */
+function icon(c: Ctx, cat: string, x: number, y: number, size: number, color: string) {
+  c.save()
+  c.translate(x, y)
+  c.scale(size / 24, size / 24)
+  c.fillStyle = c.strokeStyle = color
+  c.lineCap = c.lineJoin = 'round'
+  for (const p of catIcon(cat)) {
+    if (p.w) {
+      c.lineWidth = p.w
+      c.stroke(new Path2D(p.d))
+    } else c.fill(new Path2D(p.d), 'evenodd')
+  }
+  c.restore()
+}
+
+function outline(c: Ctx, s: RegionShape) {
+  c.beginPath()
+  for (const ring of s.rings) {
+    ring.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+    c.closePath()
+  }
+}
+
+/** Zmenší písmo, kým sa text nezmestí na šírku. */
+function fit(c: Ctx, text: string, max: number, size: number, font: (px: number) => string, min = 24) {
+  let px = size
+  c.font = font(px)
+  while (c.measureText(text).width > max && px > min) c.font = font((px -= 2))
+  return px
+}
+function wrap(c: Ctx, text: string, max: number, lines: number) {
+  const out: string[] = []
+  let cur = ''
+  for (const w of text.split(' ')) {
+    const t = cur ? `${cur} ${w}` : w
+    if (c.measureText(t).width > max && cur) {
+      out.push(cur)
+      cur = w
+    } else cur = t
+  }
+  out.push(cur)
+  if (out.length > lines) {
+    out.length = lines
+    while (c.measureText(out[lines - 1] + '…').width > max) out[lines - 1] = out[lines - 1].slice(0, -1)
+    out[lines - 1] += '…'
+  }
+  return out
+}
+
+/** Obrázok s pokrokom na zdieľanie (1080×1350, formát pre Instagram a WhatsApp). */
 export async function buildShareCard(data: AppData, visits: Visits, who: string, link: string): Promise<Blob> {
-  const cv = document.createElement('canvas')
-  cv.width = W
-  cv.height = H
-  const c = cv.getContext('2d')!
+  const W = 1080
+  const H = 1350
+  const [cv, c] = await canvas(W, H)
   const main = data.places.filter((p) => p.tier === 'main')
   const done = main.filter((p) => visits.has(p.id)).length
-  const pctAll = main.length ? Math.round((done / main.length) * 100) : 0
-
-  c.fillStyle = CREAM
+  c.fillStyle = GROUND
   c.fillRect(0, 0, W, H)
+  c.fillStyle = IND
+  c.fillRect(0, 0, W, 128)
+  band(c, 0, W, 128)
 
-  // hlavička
-  c.fillStyle = GREEN
-  c.fillRect(0, 0, W, 210)
-  c.fillStyle = '#fff'
-  c.font = `800 54px ${FONT}`
-  c.fillText('Been ', 60, 100)
-  const bw = c.measureText('Been ').width
-  c.fillStyle = GOLD
-  c.fillText('Slovensko', 60 + bw, 100)
-  c.fillStyle = 'rgba(255,255,255,0.85)'
-  c.font = `500 34px ${FONT}`
-  c.fillText(who, 60, 160)
-
-  // veľké číslo
   c.fillStyle = INK
-  c.font = `800 150px ${FONT}`
-  c.fillText(`${pctAll} %`, 60, 380)
-  c.font = `500 36px ${FONT}`
-  c.fillStyle = '#5b6660'
-  c.fillText(`${done} z ${main.length} zaujímavostí Slovenska`, 64, 435)
-  const bonus = data.places.filter((p) => p.tier === 'bonus' && visits.has(p.id)).length
-  const verified = [...visits.values()].filter((v) => v.verified).length
-  const badges = computeBadges(data, visits).filter((b) => b.got).length
-  const extras = [bonus ? `+${bonus} bonusových` : '', verified ? `📍 ${verified} overených` : '', `🏅 ${badges} odznakov`].filter(Boolean).join('   ·   ')
-  c.font = `500 30px ${FONT}`
-  c.fillText(extras, 64, 485)
+  fit(c, who, 960, 62, (px) => `700 ${px}px ${DISPLAY}`)
+  c.fillText(who, 60, 222)
 
-  // mapa krajov
-  const mapW = 840
+  // kraje s potlačou
+  const mapW = 960
   const mapH = (mapW * SK_H) / SK_W
-  const mx = (W - mapW) / 2
-  const my = 530
+  const my = 262
   try {
-    const geo = await loadRegionsGeo()
-    const shapes = regionShapes(geo, mapW)
+    const shapes = regionShapes(await loadRegionsGeo(), mapW)
     const prog = regionProgress(data, new Set(visits.keys()))
     c.save()
-    c.translate(mx, my)
+    c.translate(60, my)
+    c.lineJoin = 'round'
     for (const s of shapes) {
-      c.beginPath()
-      for (const ring of s.rings) {
-        ring.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
-        c.closePath()
-      }
-      c.fillStyle = progressColor(prog.get(s.id)?.pct ?? 0)
+      const l = printLevel(prog.get(s.id)?.pct ?? 0)
+      outline(c, s)
+      c.fillStyle = PRINT_FILL.light[l]
       c.fill('evenodd')
-      c.strokeStyle = CREAM
-      c.lineWidth = 4
-      c.lineJoin = 'round'
-      c.stroke()
-    }
-    c.textAlign = 'center'
-    c.textBaseline = 'middle'
-    c.font = `800 30px ${FONT}`
-    for (const s of shapes) {
-      const p = prog.get(s.id)?.pct ?? 0
+      if (l) {
+        const t = printTile(l, 1.7)
+        const n = Math.round(t.size)
+        const tile = document.createElement('canvas')
+        tile.width = tile.height = n
+        const tc = tile.getContext('2d')!
+        tc.scale(n / t.size, n / t.size)
+        tc.fillStyle = '#fff'
+        tc.fill(new Path2D(t.d))
+        c.fillStyle = c.createPattern(tile, 'repeat')!
+        c.fill('evenodd')
+      }
+      c.strokeStyle = GROUND
       c.lineWidth = 6
-      c.strokeStyle = p >= 60 ? 'rgba(20,50,37,0.55)' : 'rgba(255,253,248,0.85)'
-      c.strokeText(`${p} %`, s.label[0], s.label[1])
-      c.fillStyle = p >= 60 ? '#fff' : '#3b2f12'
-      c.fillText(`${p} %`, s.label[0], s.label[1])
+      c.stroke()
     }
     c.restore()
   } catch {
     /* bez mapy */
   }
 
-  // kategórie (3 stĺpce)
+  const y1 = my + mapH + 72
+  c.fillStyle = INK
+  c.font = `800 210px ${DISPLAY}`
+  c.fillText(String(done), 52, y1 + 130)
+  const nw = c.measureText(String(done)).width
+  c.font = `600 40px ${TEXT}`
+  c.fillText(`z ${main.length} miest Slovenska`, 52 + nw + 34, y1 + 76)
+  const verified = [...visits.values()].filter((v) => v.verified).length
+  const badges = computeBadges(data, visits).filter((b) => b.got).length
+  c.fillStyle = MUTED
+  c.font = `400 34px ${TEXT}`
+  c.fillText([`${badges} ${plural(badges, ['odznak', 'odznaky', 'odznakov'])}`, verified ? `${verified} overených polohou` : ''].filter(Boolean).join(', '), 52 + nw + 34, y1 + 128)
+
+  // osem najlepších kategórií
   const cats = data.categories
     .map((cat) => {
       const all = main.filter((p) => p.cat === cat.id)
-      return { cat, total: all.length, d: all.filter((p) => visits.has(p.id)).length }
+      return { id: cat.id, total: all.length, d: all.filter((p) => visits.has(p.id)).length }
     })
     .filter((x) => x.total)
-  const top = my + mapH + 36
-  const colW = (W - 120 - 40) / 3
-  const rowH = 52
-  const rows = Math.ceil(cats.length / 3)
-  c.textAlign = 'left'
-  c.textBaseline = 'alphabetic'
+    .sort((a, b) => b.d - a.d)
+    .slice(0, 8)
+  const y2 = y1 + 222
+  const cw = (W - 120) / 8
   cats.forEach((x, i) => {
-    const col = Math.floor(i / rows)
-    const row = i % rows
-    const x0 = 60 + col * (colW + 20)
-    const y0 = top + row * rowH
-    if (y0 + rowH > H - 84) return
-    c.font = `600 24px ${FONT}`
-    c.fillStyle = INK
-    const label = `${x.cat.icon} ${x.cat.name}`
-    let t = label
-    while (c.measureText(t).width > colW - 70 && t.length > 4) t = t.slice(0, -1)
-    c.fillText(t === label ? t : t + '…', x0, y0 + 22)
-    c.textAlign = 'right'
-    c.fillStyle = '#5b6660'
-    c.fillText(`${x.d}/${x.total}`, x0 + colW, y0 + 22)
-    c.textAlign = 'left'
-    roundRect(c, x0, y0 + 31, colW, 9, 4.5)
-    c.fillStyle = '#e4dccb'
+    const cx = 60 + cw * i + cw / 2
+    const r = 47
+    c.beginPath()
+    c.arc(cx, y2 + r, r, 0, 2 * Math.PI)
+    c.fillStyle = '#c3d0ec'
     c.fill()
-    if (x.d) {
-      roundRect(c, x0, y0 + 31, Math.max(9, (colW * x.d) / x.total), 9, 4.5)
-      c.fillStyle = x.cat.color
-      c.fill()
-    }
+    c.beginPath()
+    c.moveTo(cx, y2 + r)
+    c.arc(cx, y2 + r, r, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * x.d) / x.total)
+    c.closePath()
+    c.fillStyle = IND
+    c.fill()
+    c.beginPath()
+    c.arc(cx, y2 + r, r - 9, 0, 2 * Math.PI)
+    c.fillStyle = '#fff'
+    c.fill()
+    icon(c, x.id, cx - 22, y2 + r - 22, 44, IND)
+    c.fillStyle = INK
+    c.textAlign = 'center'
+    c.font = `600 27px ${TEXT}`
+    c.fillText(`${x.d} z ${x.total}`, cx, y2 + 134)
+    c.textAlign = 'left'
   })
 
-  // päta
-  c.fillStyle = GREEN
-  c.fillRect(0, H - 80, W, 80)
+  c.fillStyle = IND
+  c.fillRect(0, H - 96, W, 96)
   c.fillStyle = '#fff'
-  c.font = `600 30px ${FONT}`
   c.textAlign = 'center'
-  c.fillText(link.replace(/^https?:\/\//, ''), W / 2, H - 30)
-
-  return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('toBlob'))), 'image/png'))
+  const url = link.replace(/^https?:\/\//, '')
+  fit(c, url, 940, 34, (px) => `600 ${px}px ${TEXT}`)
+  c.fillText(url, W / 2, H - 37)
+  return toBlob(cv)
 }
 
-export async function shareOrDownload(blob: Blob, text: string, url: string) {
-  const file = new File([blob], 'been-slovensko.png', { type: 'image/png' })
+/** Obrázok „Môj rok“ na výšku príbehu (1080×1920). */
+export async function buildYearCard(s: YearStats, who: string | null, link: string): Promise<Blob> {
+  const W = 1080
+  const H = 1920
+  const [cv, c] = await canvas(W, H)
+  c.fillStyle = IND
+  c.fillRect(0, 0, W, H)
+  band(c, 0, W, 150)
+  band(c, H - 150, W, 150)
+
+  c.fillStyle = '#fff'
+  const title = who ? `${who}: rok ${s.year}` : `Môj rok ${s.year}`
+  fit(c, title, 940, 86, (px) => `700 ${px}px ${DISPLAY}`, 44)
+  c.fillText(title, 68, 272)
+
+  const n = String(s.places.length)
+  const size = n.length > 2 ? 340 : 460
+  c.font = `800 ${size}px ${DISPLAY}`
+  c.fillText(n, 48, 300 + size * 0.76)
+  const nw = c.measureText(n).width
+  c.font = `600 48px ${TEXT}`
+  const base = 300 + size * 0.76
+  c.fillText(plural(s.places.length, ['nové miesto', 'nové miesta', 'nových miest']), 48 + nw + 34, base - 62)
+  c.fillText('na Slovensku', 48 + nw + 34, base)
+
+  const mapW = 940
+  const mapH = (mapW * SK_H) / SK_W
+  const my = base + 90
+  try {
+    const shapes = regionShapes(await loadRegionsGeo(), mapW)
+    c.save()
+    c.translate(70, my)
+    c.lineJoin = 'round'
+    for (const r of shapes) {
+      outline(c, r)
+      c.fillStyle = '#22357d'
+      c.fill('evenodd')
+      c.strokeStyle = '#3e54a6'
+      c.lineWidth = 3
+      c.stroke()
+    }
+    c.fillStyle = '#fff'
+    for (const p of s.places) {
+      const [x, y] = project(p.lon, p.lat, mapW / SK_W)
+      c.beginPath()
+      c.arc(x, y, s.places.length > 60 ? 8 : 10.5, 0, 2 * Math.PI)
+      c.fill()
+    }
+    c.restore()
+  } catch {
+    /* bez mapy */
+  }
+
+  const fy = my + mapH + 86
+  s.facts.forEach((f, i) => {
+    const x = 68 + (i % 2) * 484
+    const y = fy + Math.floor(i / 2) * 200
+    c.fillStyle = '#fff'
+    fit(c, f.title, 440, 56, (px) => `700 ${px}px ${DISPLAY}`, 34)
+    c.fillText(f.title, x, y)
+    c.fillStyle = '#d5def6'
+    c.font = `400 34px ${TEXT}`
+    wrap(c, f.text, 430, 2).forEach((l, k) => c.fillText(l, x, y + 48 + k * 44))
+  })
+
+  c.fillStyle = '#fff'
+  const url = link.replace(/^https?:\/\//, '')
+  fit(c, url, 940, 40, (px) => `600 ${px}px ${TEXT}`)
+  c.fillText(url, 68, H - 196)
+  return toBlob(cv)
+}
+
+export async function shareOrDownload(blob: Blob, text: string, url: string, name = 'been-slovensko.png') {
+  const file = new File([blob], name, { type: 'image/png' })
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
@@ -164,7 +287,7 @@ export async function shareOrDownload(blob: Blob, text: string, url: string) {
   }
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)
-  a.download = 'been-slovensko.png'
+  a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 4000)
   return 'downloaded'

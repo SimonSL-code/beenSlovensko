@@ -17,8 +17,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f6f1e7',
-        theme_color: '#1f4d3a',
+        background_color: '#e6ecf8',
+        theme_color: '#1b2c6b',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -37,7 +37,7 @@ export default defineConfig({
             options: { cacheName: 'bs-data', expiration: { maxEntries: 800, maxAgeSeconds: 60 * 60 * 24 * 30 } },
           },
           {
-            urlPattern: ({ url }) => url.hostname === 'upload.wikimedia.org',
+            urlPattern: ({ url }) => /^(upload|thumb)\.wikimedia\.org$/.test(url.hostname),
             handler: 'CacheFirst',
             options: { cacheName: 'bs-photos', expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 }, cacheableResponse: { statuses: [0, 200] } },
           },

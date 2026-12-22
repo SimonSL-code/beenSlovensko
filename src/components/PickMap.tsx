@@ -13,7 +13,7 @@ export function PickMap({ value, onChange, center }: { value: [number, number] |
     const m = L.map(el.current, { minZoom: 6 })
     if (center) {
       m.setView(center, 15)
-      L.circleMarker(center, { radius: 8, color: '#6b716c', weight: 2, dashArray: '3 3', fillOpacity: 0.15, interactive: false })
+      L.circleMarker(center, { radius: 8, color: '#56628c', weight: 2, dashArray: '3 3', fillOpacity: 0.15, interactive: false })
         .bindTooltip('pôvodná poloha', { permanent: false })
         .addTo(m)
     }
@@ -34,7 +34,7 @@ export function PickMap({ value, onChange, center }: { value: [number, number] |
   useEffect(() => {
     const m = map.current
     if (!m || !value) return
-    if (!mk.current) mk.current = L.circleMarker(value, { radius: 9, color: '#fff', weight: 3, fillColor: '#c2255c', fillOpacity: 1 }).addTo(m)
+    if (!mk.current) mk.current = L.circleMarker(value, { radius: 9, color: '#fff', weight: 3, fillColor: '#c12b25', fillOpacity: 1 }).addTo(m)
     else mk.current.setLatLng(value)
     if (!m.getBounds().contains(value) || m.getZoom() < 10) m.setView(value, Math.max(m.getZoom(), 13))
   }, [value])

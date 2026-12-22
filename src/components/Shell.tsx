@@ -1,49 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import { resolvedTheme, setThemePref } from '../lib/theme'
+import { Celebrate, JustAdded } from './Celebrate'
+import { Icon, type UiIcon } from './Icon'
+import { Medal } from './Print'
+import { Welcome, welcomeSeen } from './Welcome'
 
-type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> }
-
-function InstallHint() {
-  const [evt, setEvt] = useState<BIPEvent | null>(null)
-  const [hidden, setHidden] = useState(() => localStorage.getItem('bs-install-hide') === '1')
-  const isStandalone = typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
-  useEffect(() => {
-    const h = (e: Event) => {
-      e.preventDefault()
-      setEvt(e as BIPEvent)
-    }
-    window.addEventListener('beforeinstallprompt', h)
-    return () => window.removeEventListener('beforeinstallprompt', h)
-  }, [])
-  if (hidden || isStandalone || (!evt && !isIOS)) return null
-  const close = () => {
-    localStorage.setItem('bs-install-hide', '1')
-    setHidden(true)
-  }
-  return (
-    <div className="install">
-      <span>📲 {evt ? 'Pridaj si Been Slovensko na plochu.' : 'Na iPhone: Zdieľať → Pridať na plochu.'}</span>
-      {evt && (
-        <button
-          className="btn btn-small btn-primary"
-          onClick={async () => {
-            await evt.prompt()
-            setEvt(null)
-            close()
-          }}
-        >
-          Inštalovať
-        </button>
-      )}
-      <button className="icon-btn" onClick={close} aria-label="Skryť">
-        ✕
-      </button>
-    </div>
-  )
-}
+const NAV: { to: string; label: string; icon: UiIcon; end?: boolean }[] = [
+  { to: '/', label: 'Mapa', icon: 'map', end: true },
+  { to: '/pokrok', label: 'Pokrok', icon: 'bars' },
+  { to: '/rebricek', label: 'Rebríček', icon: 'cup' },
+  { to: '/ucet', label: 'Účet', icon: 'user' },
+]
 
 function ThemeButton() {
   const [t, setT] = useState(() => resolvedTheme())
@@ -53,68 +22,64 @@ function ThemeButton() {
     return () => window.removeEventListener('bs-theme', h)
   }, [])
   const next = t === 'dark' ? 'light' : 'dark'
+  const label = next === 'dark' ? 'Zapnúť tmavý režim' : 'Zapnúť svetlý režim'
   return (
-    <button className="theme-btn" onClick={() => setThemePref(next)} aria-label={next === 'dark' ? 'Zapnúť tmavý režim' : 'Zapnúť svetlý režim'} title={next === 'dark' ? 'Tmavý režim' : 'Svetlý režim'}>
-      {t === 'dark' ? '☀️' : '🌙'}
+    <button className="icon-btn" onClick={() => setThemePref(next)} aria-label={label} title={label}>
+      <Icon name={t === 'dark' ? 'sun' : 'moon'} />
     </button>
   )
 }
 
-const NAV = [
-  { to: '/', label: 'Mapa', icon: '🗺️', end: true },
-  { to: '/pokrok', label: 'Pokrok', icon: '📊' },
-  { to: '/rebricek', label: 'Rebríček', icon: '🏆' },
-  { to: '/ucet', label: 'Účet', icon: '👤' },
-]
-
 export function Shell({ children }: { children: ReactNode }) {
-  const { data, visits, session, profile, toastMsg, dataError } = useStore()
-  const total = data?.places.filter((p) => p.tier === 'main').length ?? 0
-  const done = data ? data.places.filter((p) => p.tier === 'main' && visits.has(p.id)).length : 0
+  const { data, visits, wishlist, session, toastMsg, dataError } = useStore()
+  const { pathname } = useLocation()
+  const [welcome, setWelcome] = useState(() => !welcomeSeen())
+  const fresh = welcome && pathname === '/' && !!data && !session && !visits.size && !wishlist.size
+  const links = NAV.map((n) => (
+    <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => (isActive || (n.to === '/' && pathname.startsWith('/miesto')) || (n.to === '/pokrok' && pathname.startsWith('/rok')) ? 'active' : '')}>
+      <Icon name={n.icon} size={24} />
+      {n.label}
+    </NavLink>
+  ))
   return (
     <div className="shell">
-      <header className="topbar">
-        <NavLink to="/" className="brand">
-          <img src="/icon.svg" alt="" width={30} height={30} />
-          <span>
-            Been <b>Slovensko</b>
-          </span>
+      <header className="rail">
+        <NavLink to="/" className="brand" aria-label="Been Slovensko, mapa">
+          Been
         </NavLink>
-        <nav className="topnav" aria-label="Hlavná navigácia">
-          {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end}>
-              {n.to === '/ucet' && session ? profile?.username ?? 'Účet' : n.label}
-            </NavLink>
-          ))}
-        </nav>
+        <nav aria-label="Hlavná navigácia">{links}</nav>
         <ThemeButton />
-        <div className="top-count" title="Navštívené zo zoznamu známych miest">
-          <strong>{done}</strong>/{total}
-        </div>
       </header>
-      <InstallHint />
       <main className="main">
-        {dataError && !data ? (
-          <div className="page">
-            <p className="error">Nepodarilo sa načítať dáta: {dataError}</p>
-          </div>
-        ) : !data ? (
-          <div className="loading">Načítavam zaujímavosti…</div>
-        ) : (
+        {data ? (
           children
+        ) : dataError ? (
+          <div className="loading">
+            <div className="empty">
+              <strong>Mapa sa nenačítala</strong>
+              <span>Skontroluj pripojenie a skús to znova.</span>
+              <button className="btn btn-primary" onClick={() => location.reload()}>
+                Skúsiť znova
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="loading">
+            <Medal cat="hrady" size={150} animate />
+            Načítavam miesta…
+          </div>
         )}
       </main>
-      <nav className="bottomnav" aria-label="Navigácia">
-        {NAV.map((n) => (
-          <NavLink key={n.to} to={n.to} end={n.end}>
-            <span aria-hidden>{n.icon}</span>
-            <span>{n.label}</span>
-          </NavLink>
-        ))}
+      <nav className="bottomnav" aria-label="Hlavná navigácia">
+        {links}
       </nav>
+      {fresh && <Welcome onDone={() => setWelcome(false)} />}
+      <JustAdded />
+      <Celebrate />
       {toastMsg && (
         <div className="toast" role="status">
-          {toastMsg}
+          <span>{toastMsg.msg}</span>
+          {toastMsg.action && <button onClick={toastMsg.action.run}>{toastMsg.action.label}</button>}
         </div>
       )}
     </div>

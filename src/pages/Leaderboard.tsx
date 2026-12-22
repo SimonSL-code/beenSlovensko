@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { CatIcon } from '../components/Icon'
 import { fmtDate } from '../lib/data'
 import { useStore } from '../lib/store'
 import { sb } from '../lib/supabase'
@@ -22,20 +23,32 @@ export function Leaderboard() {
   const [feed, setFeed] = useState<FeedRow[] | null>(null)
   const [cat, setCat] = useState('')
   const [region, setRegion] = useState(0)
+  const [failed, setFailed] = useState(false)
   const [q, setQ] = useState('')
   const [found, setFound] = useState<{ username: string; display_name: string | null }[]>([])
   const total = data?.places.filter((p) => p.tier === 'main' && (!cat || p.cat === cat) && (!region || p.region === region)).length ?? 0
 
   useEffect(() => {
+    let alive = true
+    const stop = () => {
+      alive = false
+    }
     if (scope === 'feed') {
       setFeed(null)
-      sb.rpc('friends_feed', { p_limit: 60 }).then(({ data }) => setFeed((data as FeedRow[]) ?? []))
-      return
+      sb.rpc('friends_feed', { p_limit: 60 }).then(({ data, error }) => {
+        if (!alive) return
+        setFailed(!!error)
+        setFeed((data as FeedRow[]) ?? [])
+      })
+      return stop
     }
     setRows(null)
-    sb.rpc('leaderboard', { p_scope: scope, p_limit: 100, p_category: cat || null, p_region: region || null }).then(({ data }) =>
-      setRows((data as Row[]) ?? []),
-    )
+    sb.rpc('leaderboard', { p_scope: scope, p_limit: 100, p_category: cat || null, p_region: region || null }).then(({ data, error }) => {
+      if (!alive) return
+      setFailed(!!error)
+      setRows((data as Row[]) ?? [])
+    })
+    return stop
   }, [scope, session, cat, region])
 
   useEffect(() => {
@@ -49,7 +62,7 @@ export function Leaderboard() {
   return (
     <div className="page narrow">
       <h1>Rebríček</h1>
-      <div className="tabs" role="tablist">
+      <div className="seg" role="tablist" aria-label="Čo ukázať">
         <button role="tab" aria-selected={scope === 'all'} className={scope === 'all' ? 'on' : ''} onClick={() => setScope('all')}>
           Všetci
         </button>
@@ -77,12 +90,11 @@ export function Leaderboard() {
       {scope === 'feed' ? (
         <section className="card">
           <ul className="feed">
-            {feed === null && <li className="muted">Načítavam…</li>}
-            {feed?.length === 0 && <li className="muted">Ľudia, ktorých sleduješ, zatiaľ nič nepridali. Nájdi kamarátov nižšie.</li>}
+            {feed === null && <li className="empty">Načítavam…</li>}
+            {feed?.length === 0 && (failed ? <Failed /> : <Nothing title="Zatiaľ ticho" text="Keď niekto, koho sleduješ, pridá návštevu, uvidíš ju tu. Kamarátov nájdeš nižšie." />)}
             {feed?.map((f, i) => {
               const p = data?.byId.get(f.place_id)
               if (!p) return null
-              const c = data!.catById.get(p.cat)
               return (
                 <li key={i}>
                   <span className="avatar sm" aria-hidden>
@@ -92,12 +104,12 @@ export function Leaderboard() {
                     <Link to={`/u/${f.username}`}>
                       <strong>{f.display_name || f.username}</strong>
                     </Link>{' '}
-                    {f.verified ? 'bol(a) na mieste 📍' : 'navštívil(a)'}{' '}
-                    <Link to={`/miesto/${p.slug}`}>
-                      {c?.icon} {p.name}
-                    </Link>
-                    {f.visited_on && <span className="muted small"> · {fmtDate(f.visited_on)}</span>}
+                    má{' '}
+                    <Link to={`/miesto/${p.slug}`}>{p.name}</Link>
+                    {f.visited_on && <span className="muted small">, {fmtDate(f.visited_on)}</span>}
+                    {f.verified && <span className="muted small">, overené polohou</span>}
                   </span>
+                  <CatIcon cat={p.cat} size={24} />
                   <span className="f-when">{ago(f.created_at)}</span>
                 </li>
               )
@@ -111,7 +123,7 @@ export function Leaderboard() {
           <option value="">Všetky kategórie</option>
           {data?.categories.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.icon} {c.name}
+              {c.name}
             </option>
           ))}
         </select>
@@ -125,19 +137,26 @@ export function Leaderboard() {
         </select>
       </div>
       <ol className="board card">
-        {rows === null && <li className="muted">Načítavam…</li>}
-        {rows?.length === 0 && <li className="muted">{scope === 'following' ? 'Zatiaľ nikoho nesleduješ. Nájdi ľudí nižšie.' : 'Zatiaľ prázdne.'}</li>}
+        {rows === null && <li className="empty">Načítavam…</li>}
+        {rows?.length === 0 &&
+          (failed ? (
+            <Failed />
+          ) : scope === 'following' ? (
+            <Nothing title="Zatiaľ nikoho nesleduješ" text="Nájdi kamaráta podľa mena nižšie a na jeho profile zvoľ Sledovať." />
+          ) : (
+            <Nothing title="Rebríček čaká na prvého" text="Prihlás sa a maj verejný profil, objavíš sa tu aj ty." />
+          ))}
         {rows?.map((r, i) => (
           <li key={r.user_id} className={r.is_me ? 'me' : ''}>
             <span className="rank">{i + 1}.</span>
             <Link to={`/u/${r.username}`} className="who">
               {r.display_name || r.username}
-              {r.display_name && <span className="muted small"> @{r.username}</span>}
+              {r.display_name && <span className="muted small">@{r.username}</span>}
             </Link>
             <span className="num">
               <strong>{r.main_count}</strong>
-              <small className="muted"> / {total}</small>
-              {r.verified_count > 0 && <small className="muted" title="Overené polohou"> · 📍{r.verified_count}</small>}
+              <small className="muted"> z {total}</small>
+
             </span>
           </li>
         ))}
@@ -160,3 +179,11 @@ export function Leaderboard() {
     </div>
   )
 }
+
+const Nothing = ({ title, text }: { title: string; text: string }) => (
+  <li className="empty">
+    <strong>{title}</strong>
+    <span>{text}</span>
+  </li>
+)
+const Failed = () => <Nothing title="Nepodarilo sa načítať" text="Skontroluj pripojenie a otvor stránku znova." />

@@ -18,7 +18,7 @@ export function resolvedTheme(pref = getThemePref()): 'light' | 'dark' {
 export function applyTheme(pref = getThemePref()) {
   const t = resolvedTheme(pref)
   document.documentElement.dataset.theme = t
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#14291f' : '#1f4d3a')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0d1633' : '#e6ecf8')
   window.dispatchEvent(new CustomEvent('bs-theme', { detail: t }))
 }
 

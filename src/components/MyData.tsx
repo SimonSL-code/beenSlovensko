@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useStore } from '../lib/store'
+import { Icon } from './Icon'
 import { sb } from '../lib/supabase'
 
 /** GDPR: stiahnutie vlastných dát a zmazanie účtu. */
@@ -17,7 +18,7 @@ export function MyData() {
     try {
       const [profile, visits, wishlist, journal, photos, follows, suggestions, reports] = await Promise.all([
         sb.from('profiles').select('username,display_name,is_public').eq('id', uid).maybeSingle(),
-        sb.from('visits').select('place_id,visited_on,verified,created_at').eq('user_id', uid),
+        sb.from('visits').select('place_id,visited_on,visited_year,verified,created_at').eq('user_id', uid),
         sb.from('wishlist').select('place_id,created_at').eq('user_id', uid),
         sb.from('journal').select('place_id,note,updated_at').eq('user_id', uid),
         sb.from('visit_photos').select('place_id,path,created_at').eq('user_id', uid),
@@ -60,6 +61,7 @@ export function MyData() {
       if (error) throw error
       localStorage.removeItem('bs-guest-visits')
       localStorage.removeItem('bs-guest-wish')
+      for (const k of Object.keys(localStorage)) if (k.startsWith('bs-year-')) localStorage.removeItem(k)
       await signOut()
       toast('Účet aj všetky dáta sú zmazané')
     } catch {
@@ -75,7 +77,8 @@ export function MyData() {
         Čo ukladáme a kto to vidí, nájdeš v <Link to="/sukromie">zásadách ochrany súkromia</Link>.
       </p>
       <button className="btn btn-ghost" onClick={exportData} disabled={busy}>
-        ⬇️ Stiahnuť moje dáta (JSON)
+        <Icon name="download" size={18} />
+        Stiahnuť moje dáta
       </button>
       {!asking ? (
         <button className="link-btn danger" onClick={() => setAsking(true)}>

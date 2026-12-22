@@ -2,9 +2,10 @@ import L from 'leaflet'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { AppData, Place } from '../lib/data'
+import { CatDot } from './Icon'
 
 type Group = 'both' | 'me' | 'them'
-const COLORS: Record<Group, string> = { both: '#2c6a50', me: '#e0a526', them: '#2a6fdb' }
+const COLORS: Record<Group, string> = { both: '#1b2c6b', me: '#7d9bea', them: '#e0634f' }
 
 /** Porovnanie mojich návštev s iným používateľom (len hlavný zoznam). */
 export function Compare({ data, mine, theirs, name }: { data: AppData; mine: Set<number>; theirs: Set<number>; name: string }) {
@@ -76,25 +77,27 @@ export function Compare({ data, mine, theirs, name }: { data: AppData; mine: Set
       <h2>Porovnanie so mnou</h2>
       <div className="cmp-stats">
         {(['both', 'me', 'them'] as Group[]).map((g) => (
-          <button key={g} className={'cmp-stat' + (show[g] ? '' : ' off')} style={{ ['--c' as string]: COLORS[g] }} onClick={() => setShow({ ...show, [g]: !show[g] })} aria-pressed={show[g]}>
+          <button key={g} className={'cmp-stat' + (show[g] ? '' : ' off')} style={{ ['--c' as string]: g === 'both' ? 'var(--ind)' : COLORS[g] }} onClick={() => setShow({ ...show, [g]: !show[g] })} aria-pressed={show[g]}>
             <strong>{groups[g].length}</strong>
             <span>{label[g]}</span>
           </button>
         ))}
       </div>
-      <p className="muted small">Spoločných máte {overlap} % zo všetkých miest, ktoré ste spolu navštívili. Klikom na číslo skryješ skupinu na mape.</p>
+      <p className="muted small">Spoločných máte {overlap} % zo všetkých miest, ktoré ste spolu navštívili. Ťuknutím na číslo skupinu na mape skryješ.</p>
       <div ref={el} className="cmp-map" />
 
-      <h3>Podľa kraja</h3>
+      <h3>
+        Podľa kraja <small className="muted">ty : {name}</small>
+      </h3>
       <ul className="cmp-regions">
         {byRegion.map(({ r, me, them, total }) => (
           <li key={r.id}>
             <span className="cmp-rname">{r.name}</span>
-            <span className={'cmp-n' + (me > them ? ' lead' : '')} style={{ color: COLORS.me }}>
+            <span className={'cmp-n' + (me > them ? ' lead' : '')}>
               {me}
             </span>
             <span className="cmp-vs">:</span>
-            <span className={'cmp-n' + (them > me ? ' lead' : '')} style={{ color: COLORS.them }}>
+            <span className={'cmp-n' + (them > me ? ' lead' : '')}>
               {them}
             </span>
             <span className="muted small">/ {total}</span>
@@ -102,7 +105,7 @@ export function Compare({ data, mine, theirs, name }: { data: AppData; mine: Set
         ))}
       </ul>
 
-      <div className="tabs" role="tablist">
+      <div className="seg" role="tablist">
         {(['them', 'me', 'both'] as Group[]).map((g) => (
           <button key={g} role="tab" aria-selected={list === g} className={list === g ? 'on' : ''} onClick={() => setList(g)}>
             {label[g]} ({groups[g].length})
@@ -112,13 +115,12 @@ export function Compare({ data, mine, theirs, name }: { data: AppData; mine: Set
       <ul className="recent">
         {groups[list].slice(0, 150).map((p) => (
           <li key={p.id}>
-            <Link to={`/miesto/${p.slug}`}>
-              {data.catById.get(p.cat)?.icon} {p.name}
-            </Link>
+            <CatDot cat={p.cat} size={38} on={list !== 'them'} />
+            <Link to={`/miesto/${p.slug}`}>{p.name}</Link>
             <span className="muted small">{data.regionById.get(p.region)?.name}</span>
           </li>
         ))}
-        {!groups[list].length && <li className="muted">Nič.</li>}
+        {!groups[list].length && <li className="muted">Zatiaľ žiadne miesto.</li>}
       </ul>
     </section>
   )

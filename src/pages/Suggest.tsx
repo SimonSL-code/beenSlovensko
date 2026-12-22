@@ -111,13 +111,13 @@ export function Suggest() {
 
   const catName = (id: string) => {
     const c = data.catById.get(id)
-    return c ? `${c.icon} ${c.name}` : id
+    return c ? c.name : id
   }
 
   return (
     <div className="page narrow">
       <h1>Navrhni miesto</h1>
-      <p className="muted">Chýba tu hrad, vodopád či rozhľadňa? Navrhni ich – po schválení pribudnú na mapu.</p>
+      <p className="muted">Chýba tu hrad, vodopád či rozhľadňa? Navrhni ich a po schválení pribudnú na mapu.</p>
       <form className="card form" onSubmit={submit}>
         <label>
           Názov
@@ -131,16 +131,16 @@ export function Suggest() {
             </option>
             {data.categories.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.icon} {c.name}
+                {c.name}
               </option>
             ))}
           </select>
         </label>
         <div>
           <div className="row-head">
-            <span>Poloha {pos ? <small className="muted">({pos[0]}, {pos[1]})</small> : <small className="muted">– klikni do mapy</small>}</span>
+            <span>Poloha {pos ? <small className="muted">({pos[0]}, {pos[1]})</small> : <small className="muted">klikni do mapy</small>}</span>
             <button type="button" className="link-btn" onClick={gps}>
-              📍 moja poloha
+              Použiť moju polohu
             </button>
           </div>
           <PickMap value={pos} onChange={setPos} />
@@ -167,15 +167,15 @@ export function Suggest() {
               <li key={s.id}>
                 <strong>{s.name}</strong>
                 <span className="muted small">
-                  {catName(s.category_id)} ·{' '}
+                  {catName(s.category_id)},{' '}
                   <a href={`https://www.freemap.sk/?map=16/${s.lat}/${s.lon}&layers=X`} target="_blank" rel="noreferrer">
-                    mapa ↗
+                    mapa
                   </a>
                   {s.wikipedia_url && (
                     <>
-                      {' · '}
+                      {', '}
                       <a href={s.wikipedia_url} target="_blank" rel="noreferrer">
-                        Wikipédia ↗
+                        Wikipédia
                       </a>
                     </>
                   )}
@@ -209,12 +209,12 @@ export function Suggest() {
                 <li key={r.id}>
                   <strong>{p ? <Link to={`/miesto/${p.slug}`}>{p.name}</Link> : `#${r.place_id}`}</strong>
                   <span className="muted small">
-                    {REPORT_KINDS[r.kind]} · {new Date(r.created_at).toLocaleDateString('sk-SK')}
+                    {REPORT_KINDS[r.kind]}, {new Date(r.created_at).toLocaleDateString('sk-SK')}
                     {r.lat && r.lon && (
                       <>
-                        {' · '}
+                        {', '}
                         <a href={`https://www.freemap.sk/?map=17/${r.lat}/${r.lon}&layers=X`} target="_blank" rel="noreferrer">
-                          navrhnutá poloha ↗
+                          navrhnutá poloha
                         </a>
                         {p && <> ({Math.round(distanceKm(p.lat, p.lon, r.lat, r.lon) * 1000)} m od súčasnej)</>}
                       </>
@@ -239,7 +239,7 @@ export function Suggest() {
               )
             })}
           </ul>
-          <p className="muted tiny">Iné opravy (názov, zatvorené, duplicita) treba spraviť ručne v databáze – tlačidlo hlásenie len označí ako vybavené.</p>
+          <p className="muted tiny">Iné opravy (názov, zatvorené, duplicita) treba spraviť ručne v databáze, tlačidlo hlásenie len označí ako vybavené.</p>
         </section>
       )}
 
