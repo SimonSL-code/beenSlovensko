@@ -20,7 +20,7 @@ function toPhoto(title: string, ii: II): Photo {
     full: (ii.width ?? 0) > 1920 && /\/\d+px-/.test(ii.thumburl) ? ii.thumburl.replace(/\/\d+px-/, '/1920px-') : ii.url,
     page: ii.descriptionurl,
     title: strip(m.ObjectName?.value) || title.replace(/^(File|Súbor):/, '').replace(/\.[a-z]+$/i, '').replace(/_/g, ' '),
-    author: strip(m.Artist?.value) || 'neznámy autor',
+    author: strip(m.Artist?.value).replace(/^The original uploader was (.+?) at .*$/i, '$1') || 'neznámy autor',
     license: strip(m.LicenseShortName?.value) || '',
   }
 }
