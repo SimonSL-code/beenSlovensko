@@ -32,7 +32,7 @@ npm run dev
 - `scripts/snapshot.mjs` – pri builde obnoví zálohu katalógu v `public/data`.
 
 ## Dátum návštevy
-`visits.visited_on` je presný deň, `visits.visited_year` rok, keď deň nepoznáme. Do 22. 12. 2026 appka pri odškrtnutí sama zapísala dnešný deň; také dátumy (`visited_on` = deň `created_at`) appka berie ako neznáme.
+`visits.visited_on` je presný deň, `visits.visited_year` rok, keď deň nepoznáme. Do 23. 12. 2026 appka pri odškrtnutí sama zapísala dnešný deň; také dátumy (`visited_on` = deň `created_at`) appka berie ako neznáme.
 
 ## Databáza (`supabase/`)
 - `migrations/001_schema.sql` – tabuľky `regions`, `categories`, `places`, `challenges`, `challenge_places`, `profiles`, `visits`, `follows`, RLS a RPC (`app_data`, `regions_geojson`, `place_detail`, `leaderboard`, `public_profile`, `search_profiles`).

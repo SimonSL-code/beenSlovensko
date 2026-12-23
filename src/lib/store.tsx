@@ -43,7 +43,7 @@ const GUEST_KEY = 'bs-guest-visits'
 const WISH_KEY = 'bs-guest-wish'
 
 // Do tejto chvíle appka pri odškrtnutí sama zapísala dnešný deň. Taký dátum nehovorí, kedy tam človek naozaj bol.
-const LEGACY_UNTIL = '2026-12-22T12:00:00Z'
+const LEGACY_UNTIL = '2026-12-23T09:50:00Z'
 const LAUNCH_DAY = '2026-12-07'
 
 type Row = { place_id: number; visited_on: string | null; visited_year: number | null; verified: boolean; created_at: string }
